@@ -150,6 +150,7 @@ body { background: var(--bg); color: var(--text-secondary); font-family: 'Outfit
 .btn-danger { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.25); color: var(--error); }
 .btn-danger:hover { background: rgba(239,68,68,0.18); }
 .btn-success { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.25); color: var(--success); }
+.btn-warning { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.25); color: var(--warning); }
 .btn-sm { padding: 7px 14px; font-size: 0.78rem; border-radius: 8px; }
 .btn-full { width: 100%; }
 .btn:disabled { opacity: 0.4; pointer-events: none; }
@@ -164,9 +165,10 @@ body { background: var(--bg); color: var(--text-secondary); font-family: 'Outfit
 .table-wrap { overflow-x:auto; border-radius: var(--radius); border: 1px solid var(--border); }
 table { width:100%; border-collapse: collapse; }
 thead th { background: var(--bg-tertiary); padding: 12px 16px; font-size: 0.68rem; font-weight: 700; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.1em; text-align: left; border-bottom: 1px solid var(--border); }
-tbody td { padding: 13px 16px; font-size: 0.845rem; border-top: 1px solid var(--border-light); }
+tbody td { padding: 13px 16px; font-size: 0.845rem; border-top: 1px solid var(--border-light); vertical-align: middle; }
 tbody tr { transition: background var(--transition); }
 tbody tr:hover td { background: var(--bg-secondary); }
+tbody tr.editing-row td { background: rgba(15,123,138,0.04); }
 
 .divider { height: 1px; background: var(--border-light); margin: 18px 0; }
 .brow { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px dashed var(--border-light); font-size: 0.84rem; }
@@ -214,6 +216,16 @@ tbody tr:hover td { background: var(--bg-secondary); }
 .text-sm { font-size: 0.78rem; } .font-bold { font-weight: 700; }
 .mono { font-family: 'JetBrains Mono', monospace; }
 .gap-2 { gap: 8px; }
+
+/* INLINE EDIT STYLES */
+.inline-edit-input {
+  padding: 5px 8px; border: 1px solid var(--primary); border-radius: 6px;
+  font-family: 'Outfit', sans-serif; font-size: 0.82rem; background: #fff;
+  color: var(--text-primary); outline: none; width: 100%; min-width: 60px;
+}
+.inline-edit-input:focus { box-shadow: 0 0 0 2px rgba(15,123,138,0.15); }
+.edit-actions { display: flex; gap: 5px; }
+.edit-actions .btn { padding: 5px 10px; font-size: 0.72rem; }
 
 /* KASIR */
 .kasir-layout { display: grid; grid-template-columns: 1fr 390px; height: calc(100vh - var(--topbar-h)); overflow: hidden; }
@@ -290,11 +302,45 @@ tbody tr:hover td { background: var(--bg-secondary); }
 .receipt-paper .rtotal { display: flex; justify-content: space-between; font-size: 0.95rem; font-weight: 700; margin-top: 7px; }
 .receipt-paper .rf { text-align: center; font-size: 0.65rem; color: #999; margin-top: 11px; }
 
-.bahan-builder-row { display: grid; grid-template-columns: 2fr 1fr 1.2fr 0.8fr 28px; gap: 7px; align-items: end; margin-bottom: 9px; }
+/* ════ BAHAN BAKU BUILDER — LINKED TO STOK ════ */
+.bahan-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1.5fr 0.8fr auto;
+  gap: 6px; align-items: end; margin-bottom: 8px;
+  background: var(--bg-secondary); border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm); padding: 10px 12px;
+  transition: border-color var(--transition);
+}
+.bahan-row:hover { border-color: rgba(15,123,138,0.2); }
+.bahan-row.from-stok { border-color: rgba(15,123,138,0.3); background: rgba(15,123,138,0.04); }
+.bahan-row .br-label { font-size: 0.62rem; font-weight: 600; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+.bahan-row .br-input { padding: 8px 10px; border: 1px solid var(--border-light); border-radius: 7px; background: #fff; font-family: 'Outfit',sans-serif; font-size: 0.82rem; color: var(--text-primary); outline: none; width: 100%; transition: border-color var(--transition); }
+.bahan-row .br-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(15,123,138,0.1); }
+.bahan-row .br-select { padding: 8px 10px; border: 1px solid var(--border-light); border-radius: 7px; background: #fff; font-family: 'Outfit',sans-serif; font-size: 0.78rem; color: var(--text-primary); outline: none; width: 100%; appearance: none; }
+.bahan-row .br-harga-info { font-size: 0.65rem; color: var(--primary); margin-top: 2px; font-weight: 600; }
+.stok-source-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 0.58rem; font-weight: 700; color: var(--success); background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.2); border-radius: 10px; padding: 1px 6px; margin-left: 4px; }
+
+/* Bahan name input with dropdown */
+.bahan-name-wrap { position: relative; }
+.bahan-dropdown {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 100;
+  background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg); max-height: 200px; overflow-y: auto;
+}
+.bahan-dropdown-item {
+  padding: 9px 12px; cursor: pointer; font-size: 0.82rem;
+  display: flex; justify-content: space-between; align-items: center;
+  transition: background var(--transition);
+}
+.bahan-dropdown-item:hover { background: rgba(15,123,138,0.06); }
+.bahan-dropdown-item .bdi-name { font-weight: 600; color: var(--text-primary); }
+.bahan-dropdown-item .bdi-info { font-size: 0.68rem; color: var(--text-tertiary); text-align: right; }
+.bahan-dropdown-item .bdi-stok { color: var(--success); font-weight: 700; }
+.bahan-dropdown-empty { padding: 12px; font-size: 0.78rem; color: var(--text-tertiary); text-align: center; }
+
 .no-data { text-align: center; color: var(--text-tertiary); padding: 36px 0; font-size: 0.84rem; }
 .no-data .nd-icon { font-size: 2rem; margin-bottom: 8px; opacity: 0.4; }
 
-/* Auto penyusutan info box */
 .aset-info-highlight { background: linear-gradient(135deg, rgba(15,123,138,0.1), rgba(20,160,133,0.06)); border: 1px solid rgba(15,123,138,0.3); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; }
 .aset-info-highlight .ahi-title { font-size: 0.72rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
 .aset-info-highlight .ahi-value { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 800; color: var(--primary); }
@@ -314,6 +360,7 @@ tbody tr:hover td { background: var(--bg-secondary); }
   .topbar { padding: 0 16px; }
   .kasir-layout { grid-template-columns: 1fr; height: auto; }
   .kasir-right { min-height: 380px; border-left: none; border-top: 1px solid var(--border); }
+  .bahan-row { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 680px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
 </style>
@@ -389,77 +436,23 @@ tbody tr:hover td { background: var(--bg-secondary); }
   </div>
   <div class="content">
     <div class="grid-4 mb-5">
-      <div class="stat-card">
-        <div class="sc-accent accent-ember"></div>
-        <div class="sc-bg-icon">💰</div>
-        <div class="sc-label">Omzet Hari Ini</div>
-        <div class="sc-value" id="kpi-omzet">Rp 0</div>
-        <div class="sc-meta"><span class="sc-delta delta-nu" id="kpi-omzet-trx">0 transaksi</span></div>
-      </div>
-      <div class="stat-card">
-        <div class="sc-accent accent-green"></div>
-        <div class="sc-bg-icon">📈</div>
-        <div class="sc-label">Laba Bersih</div>
-        <div class="sc-value" id="kpi-laba">Rp 0</div>
-        <div class="sc-meta"><span class="sc-delta" id="kpi-margin-delta">Margin 0%</span></div>
-      </div>
-      <div class="stat-card">
-        <div class="sc-accent accent-blue"></div>
-        <div class="sc-bg-icon">🏦</div>
-        <div class="sc-label">Dana Penyusutan</div>
-        <div class="sc-value" id="kpi-dana-penyusutan">Rp 0</div>
-        <div class="sc-meta"><span style="color:var(--text-tertiary)">dari penjualan</span></div>
-      </div>
-      <div class="stat-card">
-        <div class="sc-accent accent-red"></div>
-        <div class="sc-bg-icon">📦</div>
-        <div class="sc-label">Alert Stok</div>
-        <div class="sc-value" id="kpi-stok-alert">0</div>
-        <div class="sc-meta"><span class="sc-delta" id="kpi-stok-meta">item hampir habis</span></div>
-      </div>
+      <div class="stat-card"><div class="sc-accent accent-ember"></div><div class="sc-bg-icon">💰</div><div class="sc-label">Omzet Hari Ini</div><div class="sc-value" id="kpi-omzet">Rp 0</div><div class="sc-meta"><span class="sc-delta delta-nu" id="kpi-omzet-trx">0 transaksi</span></div></div>
+      <div class="stat-card"><div class="sc-accent accent-green"></div><div class="sc-bg-icon">📈</div><div class="sc-label">Laba Bersih</div><div class="sc-value" id="kpi-laba">Rp 0</div><div class="sc-meta"><span class="sc-delta" id="kpi-margin-delta">Margin 0%</span></div></div>
+      <div class="stat-card"><div class="sc-accent accent-blue"></div><div class="sc-bg-icon">🏦</div><div class="sc-label">Dana Penyusutan</div><div class="sc-value" id="kpi-dana-penyusutan">Rp 0</div><div class="sc-meta"><span style="color:var(--text-tertiary)">dari penjualan</span></div></div>
+      <div class="stat-card"><div class="sc-accent accent-red"></div><div class="sc-bg-icon">📦</div><div class="sc-label">Alert Stok</div><div class="sc-value" id="kpi-stok-alert">0</div><div class="sc-meta"><span class="sc-delta" id="kpi-stok-meta">item hampir habis</span></div></div>
     </div>
     <div class="grid-2 mb-5">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title"><div class="card-icon">📊</div> Penjualan 7 Hari</div>
-          <span style="font-size:0.72rem;color:var(--text-tertiary)">Total: <span id="dash-7total" style="color:var(--accent);font-weight:700">Rp 0</span></span>
-        </div>
-        <div class="chart-wrap" id="dash-chart7" style="height:150px"></div>
-      </div>
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title"><div class="card-icon">🏆</div> Menu Terlaris</div>
-          <span class="tag tag-amber">All Time</span>
-        </div>
-        <div id="dash-terlaris"></div>
-      </div>
+      <div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">📊</div> Penjualan 7 Hari</div><span style="font-size:0.72rem;color:var(--text-tertiary)">Total: <span id="dash-7total" style="color:var(--accent);font-weight:700">Rp 0</span></span></div><div class="chart-wrap" id="dash-chart7" style="height:150px"></div></div>
+      <div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">🏆</div> Menu Terlaris</div><span class="tag tag-amber">All Time</span></div><div id="dash-terlaris"></div></div>
     </div>
     <div class="grid-3">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title"><div class="card-icon">🎯</div> Target Hari Ini</div>
-          <button class="btn btn-secondary btn-sm" onclick="showPage('target', document.querySelector('[onclick*=target]'))">Edit</button>
-        </div>
-        <div id="dash-target-ring"><div class="no-data"><div class="nd-icon">🎯</div>Set target di menu Target & Planner</div></div>
-      </div>
-      <div class="card">
-        <div class="card-header"><div class="card-title"><div class="card-icon">⚠️</div> Stok Kritis</div></div>
-        <div id="dash-low-stok"><div class="no-data"><div class="nd-icon">✅</div>Semua stok aman</div></div>
-      </div>
-      <div class="card">
-        <div class="card-header"><div class="card-title"><div class="card-icon">📝</div> Aktivitas</div></div>
-        <div id="dash-activity" style="max-height:210px;overflow-y:auto"><div class="no-data"><div class="nd-icon">💤</div>Belum ada aktivitas</div></div>
-      </div>
+      <div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">🎯</div> Target Hari Ini</div><button class="btn btn-secondary btn-sm" onclick="showPage('target', document.querySelector('[onclick*=target]'))">Edit</button></div><div id="dash-target-ring"><div class="no-data"><div class="nd-icon">🎯</div>Set target di menu Target & Planner</div></div></div>
+      <div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">⚠️</div> Stok Kritis</div></div><div id="dash-low-stok"><div class="no-data"><div class="nd-icon">✅</div>Semua stok aman</div></div></div>
+      <div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">📝</div> Aktivitas</div></div><div id="dash-activity" style="max-height:210px;overflow-y:auto"><div class="no-data"><div class="nd-icon">💤</div>Belum ada aktivitas</div></div></div>
     </div>
     <div class="grid-2 mt-5">
-      <div class="card">
-        <div class="card-header"><div class="card-title"><div class="card-icon">🧮</div> HPP Terakhir Dihitung</div></div>
-        <div id="dash-hpp-last"><div class="no-data"><div class="nd-icon">🧮</div>Belum ada hitungan HPP</div></div>
-      </div>
-      <div class="card">
-        <div class="card-header"><div class="card-title"><div class="card-icon">💡</div> Insight Bisnis</div></div>
-        <div id="dash-insight"><div class="no-data"><div class="nd-icon">💡</div>Mulai catat transaksi untuk insight</div></div>
-      </div>
+      <div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">🧮</div> HPP Terakhir Dihitung</div></div><div id="dash-hpp-last"><div class="no-data"><div class="nd-icon">🧮</div>Belum ada hitungan HPP</div></div></div>
+      <div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">💡</div> Insight Bisnis</div></div><div id="dash-insight"><div class="no-data"><div class="nd-icon">💡</div>Mulai catat transaksi untuk insight</div></div></div>
     </div>
   </div>
 </div>
@@ -469,7 +462,7 @@ tbody tr:hover td { background: var(--bg-secondary); }
   <div class="topbar">
     <div class="topbar-left">
       <div class="page-title" id="hpp-page-title">🧮 Kalkulator HPP & Margin</div>
-      <div class="page-sub">Hitung Harga Pokok Produksi dan Harga Jual otomatis</div>
+      <div class="page-sub">Hitung Harga Pokok Produksi — Bahan Baku otomatis dari Stok</div>
     </div>
     <div class="topbar-right">
       <div class="topbar-clock" id="topbar-clock-hpp">00:00:00</div>
@@ -492,12 +485,25 @@ tbody tr:hover td { background: var(--bg-secondary); }
             <div class="form-group"><label class="form-label">Jumlah Porsi / Batch</label><input type="number" class="form-input" id="hpp-porsi" value="1" min="1" oninput="hitungHPP()"></div>
           </div>
         </div>
+
+        <!-- BAHAN BAKU - LINKED TO STOK -->
         <div class="card mb-4">
-          <div class="card-header"><div class="card-title"><div class="card-icon">🍗</div> Bahan Baku</div>
-            <button class="btn btn-secondary btn-sm" onclick="tambahBahan()">+ Tambah</button>
+          <div class="card-header">
+            <div class="card-title"><div class="card-icon">🍗</div> Bahan Baku</div>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-success btn-sm" onclick="tambahBahanDariStok()" id="btn-dari-stok">📦 Dari Stok</button>
+              <button class="btn btn-secondary btn-sm" onclick="tambahBahanManual()">+ Manual</button>
+            </div>
+          </div>
+          <div class="info-box mb-3" style="font-size:0.76rem">
+            💡 Klik <strong>📦 Dari Stok</strong> untuk pilih bahan dari inventori — harga Average otomatis terisi. Atau <strong>+ Manual</strong> untuk input bebas.
           </div>
           <div id="bahan-list"></div>
+          <div style="margin-top:8px;font-size:0.72rem;color:var(--text-tertiary)" id="bahan-stok-hint">
+            <span id="bahan-stok-count">0</span> bahan terhubung ke stok
+          </div>
         </div>
+
         <div class="card mb-4">
           <div class="card-header"><div class="card-title"><div class="card-icon">⚙️</div> Biaya Overhead</div></div>
           <div class="grid-2">
@@ -515,7 +521,6 @@ tbody tr:hover td { background: var(--bg-secondary); }
             <div class="form-group"><label class="form-label">Diskon (%)</label><input type="number" class="form-input" id="hpp-diskon" value="0" oninput="hitungHPP()"></div>
           </div>
           <div class="form-group"><label class="form-label">PPN / Pajak (%)</label><input type="number" class="form-input" id="hpp-pajak" value="0" oninput="hitungHPP()"></div>
-          <!-- AUTO PENYUSUTAN ASET -->
           <div id="hpp-aset-info" style="display:none" class="aset-info-highlight mb-3">
             <div class="ahi-title">🔗 Auto-Penyusutan dari Data Aset</div>
             <div class="ahi-value" id="hpp-aset-total-monthly">Rp 0 / bulan</div>
@@ -605,8 +610,8 @@ tbody tr:hover td { background: var(--bg-secondary); }
           <div class="form-group"><label class="form-label">Metode Pengeluaran</label>
             <select class="form-select" id="stok-keluar-metode" onchange="updateStokKeluar()">
               <option value="average">📊 Average (Rata-rata Tertimbang)</option>
-              <option value="fifo">📅 FIFO (First In First Out — Harga Lama Dulu)</option>
-              <option value="fefo">🗓 FEFO (First Expired First Out — Kadaluarsa Dulu)</option>
+              <option value="fifo">📅 FIFO (First In First Out)</option>
+              <option value="fefo">🗓 FEFO (First Expired First Out)</option>
             </select>
           </div>
           <div class="info-box" id="stok-keluar-preview">Pilih bahan dan isi jumlah untuk preview HPP</div>
@@ -622,7 +627,7 @@ tbody tr:hover td { background: var(--bg-secondary); }
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Bahan</th><th>Stok</th><th>HPP Avg</th><th>HPP FIFO</th><th>Exp. Terdekat</th><th>Status</th></tr></thead>
+              <thead><tr><th>Bahan</th><th>Stok</th><th>HPP Avg</th><th>Exp. Terdekat</th><th>Status</th><th>Aksi</th></tr></thead>
               <tbody id="stok-table-body"><tr><td colspan="6" class="no-data">Belum ada stok</td></tr></tbody>
             </table>
           </div>
@@ -663,9 +668,7 @@ tbody tr:hover td { background: var(--bg-secondary); }
         <input class="form-input" id="kasir-search" placeholder="🔍 Cari menu..." oninput="renderKasirMenu()" style="margin-bottom:12px">
         <div class="category-chips" id="kasir-cats"></div>
       </div>
-      <div class="menu-grid" id="kasir-menu-grid">
-        <div style="grid-column:1/-1;color:var(--text-tertiary);font-size:0.85rem;text-align:center;padding:40px 0">Belum ada menu. Tambahkan di halaman HPP dulu!</div>
-      </div>
+      <div class="menu-grid" id="kasir-menu-grid"></div>
     </div>
     <div class="kasir-right">
       <div class="order-panel-header">
@@ -688,10 +691,7 @@ tbody tr:hover td { background: var(--bg-secondary); }
         </div>
         <div class="order-subtotal-row"><span>Subtotal</span><span class="ov" id="order-subtotal">Rp 0</span></div>
         <div class="order-subtotal-row" id="order-disc-row" style="display:none"><span>Diskon</span><span class="ov text-red" id="order-disc-val">-Rp 0</span></div>
-        <div class="order-total-row">
-          <span class="order-total-label">TOTAL</span>
-          <span class="order-total-value" id="order-total">Rp 0</span>
-        </div>
+        <div class="order-total-row"><span class="order-total-label">TOTAL</span><span class="order-total-value" id="order-total">Rp 0</span></div>
         <button class="pay-btn" id="btn-bayar" onclick="openPaymentModal()" disabled>💳 Proses Pembayaran</button>
       </div>
     </div>
@@ -701,10 +701,7 @@ tbody tr:hover td { background: var(--bg-secondary); }
 <!-- ══ TRANSAKSI ══ -->
 <div class="page" id="page-transaksi">
   <div class="topbar">
-    <div class="topbar-left">
-      <div class="page-title">💳 Catat Transaksi</div>
-      <div class="page-sub">Input penjualan harian dan pengeluaran operasional</div>
-    </div>
+    <div class="topbar-left"><div class="page-title">💳 Catat Transaksi</div><div class="page-sub">Input penjualan harian dan pengeluaran operasional</div></div>
     <div class="topbar-right"><div class="topbar-clock" id="topbar-clock-trx">00:00:00</div></div>
   </div>
   <div class="content">
@@ -716,22 +713,17 @@ tbody tr:hover td { background: var(--bg-secondary); }
       <div class="grid-2">
         <div class="card">
           <div class="card-header"><div class="card-title"><div class="card-icon">🍗</div> Tambah Penjualan</div></div>
-          <div class="form-group"><label class="form-label">Pilih Menu</label>
-            <select class="form-select" id="trx-menu" onchange="autoFillHarga()"><option value="">-- Pilih Menu --</option></select>
-          </div>
+          <div class="form-group"><label class="form-label">Pilih Menu</label><select class="form-select" id="trx-menu" onchange="autoFillHarga()"><option value="">-- Pilih Menu --</option></select></div>
           <div class="grid-2">
             <div class="form-group"><label class="form-label">Jumlah Porsi</label><input type="number" class="form-input" id="trx-qty" value="1" min="1" oninput="calcTrxTotal()"></div>
             <div class="form-group"><label class="form-label">Harga Jual (Rp)</label><input type="number" class="form-input" id="trx-harga" placeholder="0" oninput="calcTrxTotal()"></div>
           </div>
           <div class="form-group"><label class="form-label">Tanggal & Waktu</label><input type="datetime-local" class="form-input" id="trx-waktu"></div>
           <div class="form-group"><label class="form-label">Catatan</label><input class="form-input" id="trx-catatan" placeholder="cth: meja 5, GoFood, dll"></div>
-          <div class="info-box mb-3" id="trx-preview" style="margin-bottom:12px">Total akan muncul di sini</div>
+          <div class="info-box mb-3" id="trx-preview">Total akan muncul di sini</div>
           <button class="btn btn-primary btn-full" onclick="simpanTrx()">✅ Simpan Transaksi</button>
         </div>
-        <div class="card">
-          <div class="card-header"><div class="card-title"><div class="card-icon">📊</div> Summary Hari Ini</div></div>
-          <div id="trx-today-summary"><div class="no-data"><div class="nd-icon">📊</div>Belum ada transaksi hari ini</div></div>
-        </div>
+        <div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">📊</div> Summary Hari Ini</div></div><div id="trx-today-summary"><div class="no-data"><div class="nd-icon">📊</div>Belum ada transaksi hari ini</div></div></div>
       </div>
     </div>
     <div id="tab-beli" style="display:none">
@@ -739,19 +731,14 @@ tbody tr:hover td { background: var(--bg-secondary); }
         <div class="card">
           <div class="card-header"><div class="card-title"><div class="card-icon">🛒</div> Tambah Pengeluaran</div></div>
           <div class="form-group"><label class="form-label">Kategori</label>
-            <select class="form-select" id="exp-kategori">
-              <option>Bahan Baku</option><option>Gas & Listrik</option><option>Kemasan</option><option>Gaji Karyawan</option><option>Sewa Tempat</option><option>Peralatan</option><option>Marketing</option><option>Lain-lain</option>
-            </select>
+            <select class="form-select" id="exp-kategori"><option>Bahan Baku</option><option>Gas & Listrik</option><option>Kemasan</option><option>Gaji Karyawan</option><option>Sewa Tempat</option><option>Peralatan</option><option>Marketing</option><option>Lain-lain</option></select>
           </div>
           <div class="form-group"><label class="form-label">Keterangan</label><input class="form-input" id="exp-ket" placeholder="cth: Beli ayam 10kg"></div>
           <div class="form-group"><label class="form-label">Jumlah (Rp)</label><input type="number" class="form-input" id="exp-jumlah" placeholder="0"></div>
           <div class="form-group"><label class="form-label">Tanggal</label><input type="date" class="form-input" id="exp-tanggal"></div>
           <button class="btn btn-primary btn-full" onclick="simpanExpense()">💾 Simpan Pengeluaran</button>
         </div>
-        <div class="card">
-          <div class="card-header"><div class="card-title"><div class="card-icon">📋</div> Pengeluaran Hari Ini</div></div>
-          <div id="exp-today-list"><div class="no-data"><div class="nd-icon">💸</div>Belum ada pengeluaran</div></div>
-        </div>
+        <div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">📋</div> Pengeluaran Hari Ini</div></div><div id="exp-today-list"><div class="no-data"><div class="nd-icon">💸</div>Belum ada pengeluaran</div></div></div>
       </div>
     </div>
     <div class="card mt-5">
@@ -775,10 +762,7 @@ tbody tr:hover td { background: var(--bg-secondary); }
 <!-- ══ TARGET ══ -->
 <div class="page" id="page-target">
   <div class="topbar">
-    <div class="topbar-left">
-      <div class="page-title">🎯 Target & Planner</div>
-      <div class="page-sub">Set target omzet, pantau progress, dan rencanakan bisnis</div>
-    </div>
+    <div class="topbar-left"><div class="page-title">🎯 Target & Planner</div><div class="page-sub">Set target omzet, pantau progress, dan rencanakan bisnis</div></div>
     <div class="topbar-right"><div class="topbar-clock" id="topbar-clock-target">00:00:00</div></div>
   </div>
   <div class="content">
@@ -799,25 +783,13 @@ tbody tr:hover td { background: var(--bg-secondary); }
           <div class="form-group"><label class="form-label">Atas Nama</label><input class="form-input" id="bank-owner" placeholder="Nama Pemilik"></div>
           <button class="btn btn-primary btn-full" onclick="simpanRekening()">💾 Simpan Rekening</button>
         </div>
-        <div class="card">
-          <div class="card-header"><div class="card-title"><div class="card-icon">📊</div> Progress Hari Ini</div></div>
-          <div id="target-progress"><div class="no-data"><div class="nd-icon">🎯</div>Set target terlebih dahulu</div></div>
-        </div>
+        <div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">📊</div> Progress Hari Ini</div></div><div id="target-progress"><div class="no-data"><div class="nd-icon">🎯</div>Set target terlebih dahulu</div></div></div>
       </div>
     </div>
     <div class="grid-3">
-      <div class="card">
-        <div class="card-header"><div class="card-title"><div class="card-icon">📅</div> Target vs Aktual (7 Hari)</div></div>
-        <div class="chart-wrap" id="target-chart" style="height:140px"></div>
-      </div>
-      <div class="card">
-        <div class="card-header"><div class="card-title"><div class="card-icon">🧠</div> Rekomendasi Strategi</div></div>
-        <div id="target-strategi"><div class="no-data"><div class="nd-icon">🧠</div>Butuh data transaksi & target</div></div>
-      </div>
-      <div class="card">
-        <div class="card-header"><div class="card-title"><div class="card-icon">📈</div> Proyeksi Bulanan</div></div>
-        <div id="target-proyeksi"><div class="no-data"><div class="nd-icon">📈</div>Butuh data transaksi</div></div>
-      </div>
+      <div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">📅</div> Target vs Aktual (7 Hari)</div></div><div class="chart-wrap" id="target-chart" style="height:140px"></div></div>
+      <div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">🧠</div> Rekomendasi Strategi</div></div><div id="target-strategi"><div class="no-data"><div class="nd-icon">🧠</div>Butuh data transaksi & target</div></div></div>
+      <div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">📈</div> Proyeksi Bulanan</div></div><div id="target-proyeksi"><div class="no-data"><div class="nd-icon">📈</div>Butuh data transaksi</div></div></div>
     </div>
   </div>
 </div>
@@ -825,10 +797,7 @@ tbody tr:hover td { background: var(--bg-secondary); }
 <!-- ══ LAPORAN KEUANGAN ══ -->
 <div class="page" id="page-laporan">
   <div class="topbar">
-    <div class="topbar-left">
-      <div class="page-title">📈 Laporan Keuangan</div>
-      <div class="page-sub">Laba Rugi, Arus Kas, Analisis Bisnis</div>
-    </div>
+    <div class="topbar-left"><div class="page-title">📈 Laporan Keuangan</div><div class="page-sub">Laba Rugi, Arus Kas, Analisis Bisnis</div></div>
     <div class="topbar-right">
       <div class="topbar-clock" id="topbar-clock-laporan">00:00:00</div>
       <input type="month" class="form-input" id="lap-bulan" style="width:160px;background:rgba(255,255,255,0.2);border-color:rgba(255,255,255,0.3);color:#fff;" onchange="renderLaporan()">
@@ -837,93 +806,31 @@ tbody tr:hover td { background: var(--bg-secondary); }
   </div>
   <div class="content">
     <div class="grid-4 mb-5">
-      <div class="stat-card">
-        <div class="sc-accent accent-ember"></div>
-        <div class="sc-bg-icon">💵</div>
-        <div class="sc-label">Total Pendapatan</div>
-        <div class="sc-value" id="lap-pendapatan">Rp 0</div>
-        <div class="sc-meta"><span id="lap-pdptn-trx" style="color:var(--text-tertiary)">0 transaksi</span></div>
-      </div>
-      <div class="stat-card">
-        <div class="sc-accent accent-red"></div>
-        <div class="sc-bg-icon">🧮</div>
-        <div class="sc-label">Total HPP</div>
-        <div class="sc-value" id="lap-hpp">Rp 0</div>
-        <div class="sc-meta"><span style="color:var(--text-tertiary)">Harga Pokok</span></div>
-      </div>
-      <div class="stat-card">
-        <div class="sc-accent accent-green"></div>
-        <div class="sc-bg-icon">📈</div>
-        <div class="sc-label">Laba Bersih</div>
-        <div class="sc-value" id="lap-laba">Rp 0</div>
-        <div class="sc-meta"><span id="lap-margin-net" style="color:var(--text-tertiary)">Margin 0%</span></div>
-      </div>
-      <div class="stat-card">
-        <div class="sc-accent accent-orange"></div>
-        <div class="sc-bg-icon">💸</div>
-        <div class="sc-label">Total Pengeluaran</div>
-        <div class="sc-value" id="lap-expense">Rp 0</div>
-        <div class="sc-meta"><span style="color:var(--text-tertiary)">Overhead & Ops</span></div>
-      </div>
+      <div class="stat-card"><div class="sc-accent accent-ember"></div><div class="sc-bg-icon">💵</div><div class="sc-label">Total Pendapatan</div><div class="sc-value" id="lap-pendapatan">Rp 0</div><div class="sc-meta"><span id="lap-pdptn-trx" style="color:var(--text-tertiary)">0 transaksi</span></div></div>
+      <div class="stat-card"><div class="sc-accent accent-red"></div><div class="sc-bg-icon">🧮</div><div class="sc-label">Total HPP</div><div class="sc-value" id="lap-hpp">Rp 0</div><div class="sc-meta"><span style="color:var(--text-tertiary)">Harga Pokok</span></div></div>
+      <div class="stat-card"><div class="sc-accent accent-green"></div><div class="sc-bg-icon">📈</div><div class="sc-label">Laba Bersih</div><div class="sc-value" id="lap-laba">Rp 0</div><div class="sc-meta"><span id="lap-margin-net" style="color:var(--text-tertiary)">Margin 0%</span></div></div>
+      <div class="stat-card"><div class="sc-accent accent-orange"></div><div class="sc-bg-icon">💸</div><div class="sc-label">Total Pengeluaran</div><div class="sc-value" id="lap-expense">Rp 0</div><div class="sc-meta"><span style="color:var(--text-tertiary)">Overhead & Ops</span></div></div>
     </div>
     <div class="grid-2 mb-5">
-      <div class="card">
-        <div class="card-header"><div class="card-title"><div class="card-icon">📊</div> Laporan Laba Rugi</div></div>
-        <div id="lap-laba-rugi"><div class="no-data">Pilih bulan untuk melihat laporan</div></div>
-      </div>
-      <div class="card">
-        <div class="card-header"><div class="card-title"><div class="card-icon">📈</div> Grafik Pendapatan vs Biaya</div></div>
-        <div class="chart-wrap" id="lap-chart" style="height:180px"></div>
-        <div class="flex" style="margin-top:10px;gap:14px">
-          <span style="font-size:0.68rem;color:var(--text-tertiary)"><span style="color:var(--accent)">■</span> Pendapatan</span>
-          <span style="font-size:0.68rem;color:var(--text-tertiary)"><span style="color:var(--error)">■</span> Biaya</span>
-          <span style="font-size:0.68rem;color:var(--text-tertiary)"><span style="color:var(--success)">■</span> Laba</span>
-        </div>
-      </div>
+      <div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">📊</div> Laporan Laba Rugi</div></div><div id="lap-laba-rugi"><div class="no-data">Pilih bulan untuk melihat laporan</div></div></div>
+      <div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">📈</div> Grafik Pendapatan vs Biaya</div></div><div class="chart-wrap" id="lap-chart" style="height:180px"></div><div class="flex" style="margin-top:10px;gap:14px"><span style="font-size:0.68rem;color:var(--text-tertiary)"><span style="color:var(--accent)">■</span> Pendapatan</span><span style="font-size:0.68rem;color:var(--text-tertiary)"><span style="color:var(--error)">■</span> Biaya</span><span style="font-size:0.68rem;color:var(--text-tertiary)"><span style="color:var(--success)">■</span> Laba</span></div></div>
     </div>
     <div class="grid-2 mb-5">
-      <div class="card">
-        <div class="card-header"><div class="card-title"><div class="card-icon">🍗</div> Analisis Per Menu</div></div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Menu</th><th>Terjual</th><th>Pendapatan</th><th>HPP</th><th>Kontribusi</th></tr></thead>
-            <tbody id="lap-menu-body"><tr><td colspan="5" class="no-data">Belum ada data</td></tr></tbody>
-          </table>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-header"><div class="card-title"><div class="card-icon">💸</div> Breakdown Pengeluaran</div></div>
-        <div id="lap-expense-breakdown"><div class="no-data">Belum ada pengeluaran</div></div>
-      </div>
+      <div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">🍗</div> Analisis Per Menu</div></div><div class="table-wrap"><table><thead><tr><th>Menu</th><th>Terjual</th><th>Pendapatan</th><th>HPP</th><th>Kontribusi</th></tr></thead><tbody id="lap-menu-body"><tr><td colspan="5" class="no-data">Belum ada data</td></tr></tbody></table></div></div>
+      <div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">💸</div> Breakdown Pengeluaran</div></div><div id="lap-expense-breakdown"><div class="no-data">Belum ada pengeluaran</div></div></div>
     </div>
-    <div class="card">
-      <div class="card-header"><div class="card-title"><div class="card-icon">📅</div> Laporan Harian</div></div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Tanggal</th><th>Pendapatan</th><th>HPP</th><th>Pengeluaran</th><th>Laba Kotor</th><th>Laba Bersih</th><th>Margin</th></tr></thead>
-          <tbody id="lap-harian-body"><tr><td colspan="7" class="no-data">Pilih bulan</td></tr></tbody>
-        </table>
-      </div>
-    </div>
+    <div class="card"><div class="card-header"><div class="card-title"><div class="card-icon">📅</div> Laporan Harian</div></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Pendapatan</th><th>HPP</th><th>Pengeluaran</th><th>Laba Kotor</th><th>Laba Bersih</th><th>Margin</th></tr></thead><tbody id="lap-harian-body"><tr><td colspan="7" class="no-data">Pilih bulan</td></tr></tbody></table></div></div>
   </div>
 </div>
 
 <!-- ══ DANA ASET ══ -->
 <div class="page" id="page-aset">
   <div class="topbar">
-    <div class="topbar-left">
-      <div class="page-title">💰 Dana Penyusutan Aset</div>
-      <div class="page-sub">Kelola penyusutan aset modal → otomatis terisi di Kalkulator HPP</div>
-    </div>
-    <div class="topbar-right">
-      <div class="topbar-clock" id="topbar-clock-aset">00:00:00</div>
-      <button class="btn btn-secondary btn-sm" onclick="resetDanaPenyusutan()">🔄 Reset Dana</button>
-    </div>
+    <div class="topbar-left"><div class="page-title">💰 Dana Penyusutan Aset</div><div class="page-sub">Kelola penyusutan aset modal → otomatis terisi di Kalkulator HPP</div></div>
+    <div class="topbar-right"><div class="topbar-clock" id="topbar-clock-aset">00:00:00</div><button class="btn btn-secondary btn-sm" onclick="resetDanaPenyusutan()">🔄 Reset Dana</button></div>
   </div>
   <div class="content">
-    <div class="info-box success mb-5" style="font-size:0.84rem">
-      ✅ <strong>Fitur Auto-HPP Aktif:</strong> Setelah menambah aset, buka halaman <strong>Kalkulator HPP</strong> dan klik tombol <strong>⚡ Auto dari Aset</strong> untuk mengisi penyusutan secara otomatis berdasarkan data aset yang sudah kamu daftarkan di sini.
-    </div>
+    <div class="info-box success mb-5" style="font-size:0.84rem">✅ <strong>Fitur Auto-HPP Aktif:</strong> Setelah menambah aset, buka halaman <strong>Kalkulator HPP</strong> dan klik tombol <strong>⚡ Auto dari Aset</strong> untuk mengisi penyusutan secara otomatis.</div>
     <div class="grid-2 mb-5">
       <div class="card">
         <div class="card-header"><div class="card-title"><div class="card-icon">💾</div> Tambah Aset Baru</div></div>
@@ -932,28 +839,20 @@ tbody tr:hover td { background: var(--bg-secondary); }
           <div class="form-group"><label class="form-label">Harga Beli (Rp)</label><input type="number" class="form-input" id="ast-harga" placeholder="4000000" oninput="previewAset()"></div>
           <div class="form-group"><label class="form-label">Umur Ekonomis (bulan)</label><input type="number" class="form-input" id="ast-umur" placeholder="48" oninput="previewAset()"></div>
         </div>
-        <div class="form-group"><label class="form-label">Target Porsi Jual per Hari (untuk HPP)</label><input type="number" class="form-input" id="ast-porsi-target" placeholder="50" oninput="previewAset()"></div>
+        <div class="form-group"><label class="form-label">Target Porsi Jual per Hari</label><input type="number" class="form-input" id="ast-porsi-target" placeholder="50" oninput="previewAset()"></div>
         <div class="info-box" id="ast-preview">Masukkan data untuk lihat penyusutan/bulan</div>
         <button class="btn btn-primary btn-full" style="margin-top:12px" onclick="tambahAset()">➕ Tambah Aset</button>
       </div>
       <div class="card">
         <div class="card-header"><div class="card-title"><div class="card-icon">📊</div> Ringkasan Dana Aset</div></div>
         <div class="grid-2" style="gap:12px;margin-bottom:16px">
-          <div class="stat-card" style="padding:16px">
-            <div class="sc-accent accent-blue"></div>
-            <div class="sc-label">Total Aset</div>
-            <div class="sc-value" id="aset-total-count" style="font-size:1.4rem">0 item</div>
-          </div>
-          <div class="stat-card" style="padding:16px">
-            <div class="sc-accent accent-orange"></div>
-            <div class="sc-label">Susut/Bulan</div>
-            <div class="sc-value" id="aset-total-monthly" style="font-size:1.1rem;color:var(--accent)">Rp 0</div>
-          </div>
+          <div class="stat-card" style="padding:16px"><div class="sc-accent accent-blue"></div><div class="sc-label">Total Aset</div><div class="sc-value" id="aset-total-count" style="font-size:1.4rem">0 item</div></div>
+          <div class="stat-card" style="padding:16px"><div class="sc-accent accent-orange"></div><div class="sc-label">Susut/Bulan</div><div class="sc-value" id="aset-total-monthly" style="font-size:1.1rem;color:var(--accent)">Rp 0</div></div>
         </div>
         <div class="aset-info-highlight" style="margin-bottom:12px">
           <div class="ahi-title">⚡ Beban Penyusutan per Porsi</div>
           <div class="ahi-value" id="aset-per-porsi-display">Rp 0 / porsi</div>
-          <div class="ahi-sub">Berdasarkan target <span id="aset-porsi-ref">50</span> porsi/hari × 25 hari kerja/bulan<br>→ Nilai ini yang akan otomatis terisi di form HPP</div>
+          <div class="ahi-sub">Berdasarkan target <span id="aset-porsi-ref">50</span> porsi/hari × 25 hari kerja/bulan</div>
         </div>
         <div class="stat-card" style="padding:20px;background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(16,185,129,0.02));border-color:rgba(16,185,129,0.2)">
           <div class="sc-accent accent-green"></div>
@@ -961,20 +860,15 @@ tbody tr:hover td { background: var(--bg-secondary); }
           <div class="sc-value" id="aset-accumulated" style="color:var(--success);font-size:1.5rem">Rp 0</div>
           <div style="font-size:0.7rem;color:var(--text-tertiary);margin-top:8px">Akumulasi dari setiap transaksi penjualan</div>
         </div>
-        <div style="margin-top:12px;text-align:center">
-          <button class="btn btn-danger btn-sm" onclick="resetDanaPenyusutan()">🔄 Reset Dana Penyusutan ke Rp 0</button>
-        </div>
+        <div style="margin-top:12px;text-align:center"><button class="btn btn-danger btn-sm" onclick="resetDanaPenyusutan()">🔄 Reset Dana Penyusutan ke Rp 0</button></div>
       </div>
     </div>
     <div class="card">
-      <div class="card-header">
-        <div class="card-title" style="margin:0"><div class="card-icon">📋</div> Daftar Aset</div>
-        <span style="font-size:0.75rem;color:var(--text-tertiary)">Klik ⚡ Auto di HPP untuk isi otomatis</span>
-      </div>
+      <div class="card-header"><div class="card-title" style="margin:0"><div class="card-icon">📋</div> Daftar Aset</div></div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Nama Aset</th><th>Harga Beli</th><th>Umur Ekonomis</th><th>Susut/Bulan</th><th>Susut/Porsi*</th><th>Tgl Beli</th><th>Aksi</th></tr></thead>
-          <tbody id="aset-table-body"><tr><td colspan="7" class="no-data">Belum ada aset — tambahkan di form atas</td></tr></tbody>
+          <thead><tr><th>Nama Aset</th><th>Harga Beli</th><th>Umur (bln)</th><th>Susut/Bulan</th><th>Susut/Porsi*</th><th>Tgl Beli</th><th>Aksi</th></tr></thead>
+          <tbody id="aset-table-body"><tr><td colspan="7" class="no-data">Belum ada aset</td></tr></tbody>
         </table>
       </div>
       <div style="font-size:0.68rem;color:var(--text-tertiary);padding:8px 16px">*Susut/Porsi = Susut/Bulan ÷ (Target Porsi × 25 hari kerja)</div>
@@ -985,10 +879,7 @@ tbody tr:hover td { background: var(--bg-secondary); }
 <!-- ══ SUPPLIER & HUTANG ══ -->
 <div class="page" id="page-supplier">
   <div class="topbar">
-    <div class="topbar-left">
-      <div class="page-title">🏭 Supplier & Hutang Dagang</div>
-      <div class="page-sub">Kelola hutang ke supplier, jadwal pembayaran, catatan penting</div>
-    </div>
+    <div class="topbar-left"><div class="page-title">🏭 Supplier & Hutang Dagang</div><div class="page-sub">Kelola hutang ke supplier, jadwal pembayaran, catatan penting</div></div>
     <div class="topbar-right"><div class="topbar-clock" id="topbar-clock-supplier">00:00:00</div></div>
   </div>
   <div class="content">
@@ -1004,28 +895,18 @@ tbody tr:hover td { background: var(--bg-secondary); }
       <div class="card">
         <div class="card-header"><div class="card-title"><div class="card-icon">💳</div> Ringkasan Hutang</div></div>
         <div class="grid-2" style="gap:12px;margin-bottom:16px">
-          <div class="stat-card" style="padding:16px">
-            <div class="sc-accent accent-blue"></div>
-            <div class="sc-label">Total Supplier</div>
-            <div class="sc-value" id="sup-total-count" style="font-size:1.6rem">0</div>
-          </div>
-          <div class="stat-card" style="padding:16px;background:rgba(239,68,68,0.04);border-color:rgba(239,68,68,0.15)">
-            <div class="sc-accent accent-red"></div>
-            <div class="sc-label" style="color:var(--error)">Total Hutang</div>
-            <div class="sc-value" id="sup-total-hutang" style="color:var(--error);font-size:1.1rem">Rp 0</div>
-          </div>
+          <div class="stat-card" style="padding:16px"><div class="sc-accent accent-blue"></div><div class="sc-label">Total Supplier</div><div class="sc-value" id="sup-total-count" style="font-size:1.6rem">0</div></div>
+          <div class="stat-card" style="padding:16px;background:rgba(239,68,68,0.04);border-color:rgba(239,68,68,0.15)"><div class="sc-accent accent-red"></div><div class="sc-label" style="color:var(--error)">Total Hutang</div><div class="sc-value" id="sup-total-hutang" style="color:var(--error);font-size:1.1rem">Rp 0</div></div>
         </div>
-        <div class="info-box danger" id="sup-warning" style="display:none">
-          ⚠️ Hutang di atas Rp 5.000.000 — segera cicil sebelum jatuh tempo!
-        </div>
+        <div class="info-box danger" id="sup-warning" style="display:none">⚠️ Hutang di atas Rp 5.000.000 — segera cicil sebelum jatuh tempo!</div>
       </div>
     </div>
     <div class="card">
       <div class="card-header"><div class="card-title" style="margin:0"><div class="card-icon">📋</div> Daftar Supplier</div></div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Nama Supplier</th><th>Kontak</th><th>Total Hutang</th><th>Catatan</th><th>Terakhir Dicatat</th><th>Aksi</th></tr></thead>
-          <tbody id="supplier-table-body"><tr><td colspan="6" class="no-data">Belum ada supplier — tambahkan di form atas</td></tr></tbody>
+          <thead><tr><th>Nama Supplier</th><th>Kontak</th><th>Total Hutang</th><th>Catatan</th><th>Tgl Dicatat</th><th>Aksi</th></tr></thead>
+          <tbody id="supplier-table-body"><tr><td colspan="6" class="no-data">Belum ada supplier</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -1037,15 +918,9 @@ tbody tr:hover td { background: var(--bg-secondary); }
 <!-- PAYMENT MODAL -->
 <div class="modal-overlay" id="payment-modal">
   <div class="modal">
-    <div class="modal-header">
-      <div class="modal-title">💳 Proses Pembayaran</div>
-      <button class="modal-close" onclick="closePaymentModal()">✕</button>
-    </div>
+    <div class="modal-header"><div class="modal-title">💳 Proses Pembayaran</div><button class="modal-close" onclick="closePaymentModal()">✕</button></div>
     <div class="modal-body">
-      <div style="margin-bottom:18px">
-        <div style="font-size:0.68rem;font-weight:700;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:5px">Total Tagihan</div>
-        <div style="font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--accent)" id="modal-total">Rp 0</div>
-      </div>
+      <div style="margin-bottom:18px"><div style="font-size:0.68rem;font-weight:700;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:5px">Total Tagihan</div><div style="font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--accent)" id="modal-total">Rp 0</div></div>
       <div class="pay-method-grid">
         <div class="pm-card sel" onclick="selectPay(this,'cash')"><div class="pm-icon">💵</div><div class="pm-name">Tunai</div><div class="pm-sub">Cash</div></div>
         <div class="pm-card" onclick="selectPay(this,'qris')"><div class="pm-icon">📱</div><div class="pm-name">QRIS</div><div class="pm-sub">Scan QR</div></div>
@@ -1059,10 +934,7 @@ tbody tr:hover td { background: var(--bg-secondary); }
       <div id="cash-section">
         <div class="form-group"><label class="form-label">Uang Diterima (Rp)</label><input type="number" class="form-input" id="cash-input" placeholder="0" oninput="hitungKembalian()" style="font-size:1.1rem;padding:12px 14px"></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px" id="quick-nominals"></div>
-        <div class="change-box" id="change-box" style="display:none">
-          <div class="change-label">Kembalian</div>
-          <div class="change-value" id="change-value">Rp 0</div>
-        </div>
+        <div class="change-box" id="change-box" style="display:none"><div class="change-label">Kembalian</div><div class="change-value" id="change-value">Rp 0</div></div>
       </div>
       <div id="noncash-section" style="display:none">
         <div class="info-box warning" id="noncash-info">Pastikan pembayaran sudah diterima sebelum konfirmasi.</div>
@@ -1077,25 +949,16 @@ tbody tr:hover td { background: var(--bg-secondary); }
         </div>
       </div>
     </div>
-    <div class="modal-footer">
-      <button class="btn btn-secondary" style="flex:1" onclick="closePaymentModal()">Batal</button>
-      <button class="btn btn-primary" style="flex:2" id="btn-konfirmasi" onclick="konfirmasiPembayaran()">✅ Konfirmasi Bayar</button>
-    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" style="flex:1" onclick="closePaymentModal()">Batal</button><button class="btn btn-primary" style="flex:2" id="btn-konfirmasi" onclick="konfirmasiPembayaran()">✅ Konfirmasi Bayar</button></div>
   </div>
 </div>
 
 <!-- RECEIPT MODAL -->
 <div class="modal-overlay" id="receipt-modal">
   <div class="modal" style="width:400px">
-    <div class="modal-header">
-      <div class="modal-title">🧾 Struk Pembayaran</div>
-      <button class="modal-close" onclick="closeReceiptModal()">✕</button>
-    </div>
+    <div class="modal-header"><div class="modal-title">🧾 Struk Pembayaran</div><button class="modal-close" onclick="closeReceiptModal()">✕</button></div>
     <div class="modal-body"><div class="receipt-paper" id="receipt-content"></div></div>
-    <div class="modal-footer">
-      <button class="btn btn-secondary" style="flex:1" onclick="closeReceiptModal()">Tutup</button>
-      <button class="btn btn-primary" style="flex:1" onclick="printReceipt()">🖨 Print</button>
-    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" style="flex:1" onclick="closeReceiptModal()">Tutup</button><button class="btn btn-primary" style="flex:1" onclick="printReceipt()">🖨 Print</button></div>
   </div>
 </div>
 
@@ -1107,9 +970,7 @@ let S = {
   menu: [], stok: [], stokHistori: [], transaksi: [],
   expenses: [], resep: [],
   target: { omzet: 0, porsi: 0, labaBulan: 0, storeName: 'GeprekPro', rekening: {bank:'',account:'',owner:''} },
-  supplier: [],
-  aset: [],
-  danaPenyusutan: 0
+  supplier: [], aset: [], danaPenyusutan: 0
 };
 
 function save() { try { localStorage.setItem('gp2', JSON.stringify(S)); } catch(e) {} }
@@ -1124,12 +985,9 @@ function load() {
       if (!S.danaPenyusutan) S.danaPenyusutan = 0;
       if (!S.target) S.target = { omzet:0, porsi:0, labaBulan:0, storeName:'GeprekPro', rekening:{bank:'',account:'',owner:''} };
       if (!S.target.rekening) S.target.rekening = {bank:'',account:'',owner:''};
-      // Pastikan setiap item stok punya struktur layers yang benar
       S.stok.forEach(item => {
         if (!item.layers) item.layers = [];
-        // Pastikan setiap layer punya field expired
         item.layers.forEach(l => { if (!l.expired) l.expired = null; if (l.sisa === undefined) l.sisa = l.qty; });
-        // Recalculate totalCost dari layers yang masih ada sisa
         item.totalCost = item.layers.reduce((s, l) => s + (l.sisa * l.harga), 0);
       });
     }
@@ -1161,24 +1019,15 @@ function getGreeting() {
   if (h >= 15 && h < 18) return 'Selamat Sore 🌅';
   return 'Selamat Malam 🌙';
 }
-function getDateStr() {
-  return new Date().toLocaleDateString('id-ID', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
-}
-function getTimeStr() {
-  return new Date().toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
-}
+function getDateStr() { return new Date().toLocaleDateString('id-ID', { weekday:'long', day:'2-digit', month:'long', year:'numeric' }); }
+function getTimeStr() { return new Date().toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit', second:'2-digit' }); }
 function updateAllClocks() {
-  const timeStr = getTimeStr();
-  ['topbar-clock','topbar-clock-hpp','topbar-clock-stok','topbar-clock-kasir',
-   'topbar-clock-trx','topbar-clock-target','topbar-clock-laporan',
-   'topbar-clock-aset','topbar-clock-supplier'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = timeStr;
+  const ts = getTimeStr();
+  ['topbar-clock','topbar-clock-hpp','topbar-clock-stok','topbar-clock-kasir','topbar-clock-trx','topbar-clock-target','topbar-clock-laporan','topbar-clock-aset','topbar-clock-supplier'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.textContent = ts;
   });
-  const greetEl = document.getElementById('dash-greeting');
-  if (greetEl) greetEl.textContent = getGreeting() + ' Amelia👋';
-  const dateEl = document.getElementById('dash-date-sub');
-  if (dateEl) dateEl.textContent = getDateStr();
+  const g = document.getElementById('dash-greeting'); if (g) g.textContent = getGreeting() + ' Amelia👋';
+  const d = document.getElementById('dash-date-sub'); if (d) d.textContent = getDateStr();
 }
 function startClock() { updateAllClocks(); setInterval(updateAllClocks, 1000); }
 
@@ -1188,8 +1037,7 @@ function startClock() { updateAllClocks(); setInterval(updateAllClocks, 1000); }
 function showPage(id, btn) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-  const pageEl = document.getElementById('page-' + id);
-  if (!pageEl) return;
+  const pageEl = document.getElementById('page-' + id); if (!pageEl) return;
   pageEl.classList.add('active');
   if (btn) btn.classList.add('active');
   if (id === 'dashboard') renderDashboard();
@@ -1211,38 +1059,164 @@ function switchTab(btn, tabId) {
 }
 
 // ══════════════════════════════════════
-//  HPP CALCULATOR
+//  HPP — BAHAN BAKU LINKED TO STOK
 // ══════════════════════════════════════
 let bahanList = [];
-let editingMenuId = null; // track apakah sedang edit
+let editingMenuId = null;
+let activeBahanDropdown = null; // index of bahan row showing dropdown
 
 function initHPP() {
   bahanList = [
-    {nama:'Ayam Broiler', qty:0.25, harga:35000, satuan:'kg'},
-    {nama:'Tepung Terigu', qty:0.1, harga:12000, satuan:'kg'},
-    {nama:'Cabai Rawit', qty:0.05, harga:60000, satuan:'kg'},
+    {nama:'Ayam Broiler', qty:0.25, harga:35000, satuan:'kg', fromStok: false},
+    {nama:'Tepung Terigu', qty:0.1, harga:12000, satuan:'kg', fromStok: false},
+    {nama:'Cabai Rawit', qty:0.05, harga:60000, satuan:'kg', fromStok: false},
   ];
   renderBahan();
 }
 
-function tambahBahan() { bahanList.push({nama:'', qty:0, harga:0, satuan:'gram'}); renderBahan(); }
+function tambahBahanManual() {
+  bahanList.push({nama:'', qty:0, harga:0, satuan:'gram', fromStok:false});
+  renderBahan();
+  // Focus last row's name input
+  setTimeout(() => {
+    const inputs = document.querySelectorAll('.bahan-row .bahan-name-input');
+    if (inputs.length) inputs[inputs.length-1].focus();
+  }, 50);
+}
+
+function tambahBahanDariStok() {
+  // Open picker: add empty row that shows stok dropdown immediately
+  if (!S.stok.length) { showToast('Belum ada stok! Tambahkan di menu Manajemen Stok dulu.', 'warning'); return; }
+  const idx = bahanList.length;
+  bahanList.push({nama:'', qty:0, harga:0, satuan:'gram', fromStok:false});
+  renderBahan();
+  setTimeout(() => {
+    showBahanDropdown(idx);
+    const inputs = document.querySelectorAll('.bahan-row .bahan-name-input');
+    if (inputs[idx]) inputs[idx].focus();
+  }, 50);
+}
+
+function showBahanDropdown(idx) {
+  closeBahanDropdown();
+  activeBahanDropdown = idx;
+  const wrap = document.getElementById(`bahan-name-wrap-${idx}`);
+  if (!wrap) return;
+  const query = (bahanList[idx].nama || '').toLowerCase();
+  const filtered = S.stok.filter(s => !query || s.nama.toLowerCase().includes(query));
+  const html = filtered.length ? filtered.map(s => {
+    const avg = avgHPP(s);
+    return `<div class="bahan-dropdown-item" onclick="selectBahanFromStok(${idx}, '${s.nama}', ${avg}, '${s.satuan}')">
+      <div>
+        <div class="bdi-name">${s.nama}</div>
+        <div class="bdi-info">Stok: <span class="bdi-stok">${fmt(s.qty)} ${s.satuan}</span></div>
+      </div>
+      <div class="bdi-info" style="text-align:right">
+        <div style="color:var(--accent);font-weight:700">${rp(avg)}/${s.satuan}</div>
+        <div>Avg HPP</div>
+      </div>
+    </div>`;
+  }).join('') : '<div class="bahan-dropdown-empty">Tidak ada stok yang cocok</div>';
+
+  const dd = document.createElement('div');
+  dd.className = 'bahan-dropdown';
+  dd.id = 'bahan-dd';
+  dd.innerHTML = html;
+  wrap.style.position = 'relative';
+  wrap.appendChild(dd);
+}
+
+function closeBahanDropdown() {
+  activeBahanDropdown = null;
+  const old = document.getElementById('bahan-dd');
+  if (old) old.remove();
+}
+
+function selectBahanFromStok(idx, nama, harga, satuan) {
+  bahanList[idx].nama = nama;
+  bahanList[idx].harga = Math.round(harga);
+  bahanList[idx].satuan = satuan;
+  bahanList[idx].fromStok = true;
+  closeBahanDropdown();
+  renderBahan();
+  hitungHPP();
+  showToast(`✅ ${nama} ditambahkan — Avg HPP: ${rp(harga)}/${satuan}`);
+}
+
+function onBahanNameInput(idx, val) {
+  bahanList[idx].nama = val;
+  bahanList[idx].fromStok = false;
+  // Show dropdown if stok has matches
+  if (S.stok.length) showBahanDropdown(idx);
+  hitungHPP();
+}
+
+function syncHargaFromStok(idx) {
+  const b = bahanList[idx];
+  const stokItem = S.stok.find(s => s.nama.toLowerCase() === b.nama.toLowerCase());
+  if (stokItem) {
+    const avg = avgHPP(stokItem);
+    bahanList[idx].harga = Math.round(avg);
+    bahanList[idx].satuan = stokItem.satuan;
+    bahanList[idx].fromStok = true;
+    renderBahan();
+    hitungHPP();
+    showToast(`🔄 Harga ${b.nama} diperbarui dari stok: ${rp(avg)}/${stokItem.satuan}`);
+  } else {
+    showToast('Bahan ini tidak ada di stok', 'warning');
+  }
+}
 
 function renderBahan() {
-  const header = `<div class="bahan-builder-row" style="margin-bottom:4px">
-    <div class="form-label">Nama Bahan</div><div class="form-label">Qty</div>
-    <div class="form-label">Harga/sat</div><div class="form-label">Satuan</div><div></div>
-  </div>`;
-  const rows = bahanList.map((b, i) => `
-    <div class="bahan-builder-row">
-      <input class="form-input" value="${b.nama}" placeholder="Nama bahan" oninput="bahanList[${i}].nama=this.value;hitungHPP()" style="font-size:0.82rem">
-      <input type="number" class="form-input" value="${b.qty}" step="0.01" oninput="bahanList[${i}].qty=parseFloat(this.value)||0;hitungHPP()" style="font-size:0.82rem">
-      <input type="number" class="form-input" value="${b.harga}" oninput="bahanList[${i}].harga=parseFloat(this.value)||0;hitungHPP()" style="font-size:0.82rem">
-      <select class="form-select" onchange="bahanList[${i}].satuan=this.value" style="font-size:0.78rem">
-        ${['gram','kg','ml','liter','pcs','buah','bungkus'].map(s => `<option ${b.satuan===s?'selected':''}>${s}</option>`).join('')}
-      </select>
-      <button class="btn btn-danger btn-sm" onclick="bahanList.splice(${i},1);renderBahan();hitungHPP()" style="height:38px;padding:0 8px">✕</button>
-    </div>`).join('');
-  document.getElementById('bahan-list').innerHTML = header + rows;
+  const linked = bahanList.filter(b => b.fromStok).length;
+  document.getElementById('bahan-stok-count').textContent = linked;
+
+  const rows = bahanList.map((b, i) => {
+    // Check if this bahan exists in stok
+    const stokItem = S.stok.find(s => s.nama.toLowerCase() === b.nama.toLowerCase());
+    const avgFromStok = stokItem ? avgHPP(stokItem) : null;
+    const isLinked = b.fromStok && stokItem;
+    const hargaChanged = isLinked && stokItem && Math.abs(avgHPP(stokItem) - b.harga) > 1;
+
+    return `
+    <div class="bahan-row ${isLinked ? 'from-stok' : ''}" id="bahan-row-${i}">
+      <div>
+        <div class="br-label">Nama Bahan ${isLinked ? '<span class="stok-source-badge">📦 Dari Stok</span>' : (stokItem ? '<span class="stok-source-badge" style="color:var(--warning);background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.2)">⚠ Ada di stok</span>' : '')}</div>
+        <div class="bahan-name-wrap" id="bahan-name-wrap-${i}">
+          <input class="br-input bahan-name-input" value="${b.nama}" placeholder="Nama bahan..."
+            oninput="onBahanNameInput(${i}, this.value)"
+            onfocus="if(S.stok.length) showBahanDropdown(${i})"
+            onblur="setTimeout(closeBahanDropdown, 200)"
+          >
+        </div>
+        ${stokItem && !isLinked ? `<div class="br-harga-info">💡 <a href="#" onclick="event.preventDefault();selectBahanFromStok(${i},'${stokItem.nama}',${avgHPP(stokItem)},'${stokItem.satuan}')" style="color:var(--primary)">Pakai dari stok (${rp(avgHPP(stokItem))})</a></div>` : ''}
+        ${hargaChanged ? `<div class="br-harga-info" style="color:var(--warning)">⚠ Harga berubah: ${rp(avgHPP(stokItem))}/${stokItem.satuan} <a href="#" onclick="event.preventDefault();syncHargaFromStok(${i})" style="color:var(--primary)">Update</a></div>` : ''}
+        ${isLinked ? `<div class="br-harga-info">📊 Stok: ${fmt(stokItem.qty)} ${stokItem.satuan} tersedia</div>` : ''}
+      </div>
+      <div>
+        <div class="br-label">Qty</div>
+        <input type="number" class="br-input" value="${b.qty}" step="0.001" placeholder="0"
+          oninput="bahanList[${i}].qty=parseFloat(this.value)||0;hitungHPP()">
+      </div>
+      <div>
+        <div class="br-label">Harga / Satuan (Rp)</div>
+        <input type="number" class="br-input" value="${b.harga}" placeholder="0"
+          oninput="bahanList[${i}].harga=parseFloat(this.value)||0;bahanList[${i}].fromStok=false;hitungHPP()">
+        ${avgFromStok && !isLinked ? `<div class="br-harga-info">Avg stok: ${rp(avgFromStok)}</div>` : ''}
+      </div>
+      <div>
+        <div class="br-label">Satuan</div>
+        <select class="br-select" onchange="bahanList[${i}].satuan=this.value">
+          ${['gram','kg','ml','liter','pcs','buah','bungkus'].map(s => `<option ${b.satuan===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+      <div style="padding-bottom:2px">
+        <div class="br-label" style="opacity:0">&nbsp;</div>
+        <button class="btn btn-danger btn-sm" onclick="bahanList.splice(${i},1);renderBahan();hitungHPP()" style="height:36px;padding:0 10px;font-size:1rem">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('bahan-list').innerHTML = rows || '<div style="color:var(--text-tertiary);font-size:0.82rem;padding:12px 0;text-align:center">Belum ada bahan. Klik "+ Manual" atau "📦 Dari Stok"</div>';
 }
 
 function hitungHPP() {
@@ -1272,7 +1246,8 @@ function hitungHPP() {
   document.getElementById('res-jual-sub').textContent = laba >= 0 ? `Laba: ${rp(laba)}` : '⚠ Rugi!';
 
   document.getElementById('hpp-breakdown').innerHTML = `
-    <div class="brow"><span class="bl">Total Bahan Baku</span><span class="bv">${rp(totalBahan)}</span></div>
+    <div class="brow"><span class="bl">Total Bahan Baku (${bahanList.length} item)</span><span class="bv">${rp(totalBahan)}</span></div>
+    ${bahanList.map(b => b.nama ? `<div class="brow"><span class="bl" style="padding-left:14px">↳ ${b.nama} ${b.qty}${b.satuan}${b.fromStok?'<span class="stok-source-badge" style="margin-left:4px">📦</span>':''}</span><span class="bv">${rp(b.qty*b.harga)}</span></div>` : '').join('')}
     <div class="brow"><span class="bl">Overhead (${ovPct}% bahan)</span><span class="bv">${rp(ovNom)}</span></div>
     ${tk>0?`<div class="brow"><span class="bl" style="padding-left:14px">↳ Tenaga Kerja</span><span class="bv">${rp(tk)}</span></div>`:''}
     ${util>0?`<div class="brow"><span class="bl" style="padding-left:14px">↳ Gas/Listrik</span><span class="bv">${rp(util)}</span></div>`:''}
@@ -1288,7 +1263,6 @@ function hitungHPP() {
     <div class="brow total-row"><span class="bl">Harga Jual</span><span class="bv">${rp(hj)}</span></div>
     <div class="brow"><span class="bl">Laba per Porsi</span><span class="bv ${laba>=0?'text-green':'text-red'}">${rp(laba)} (${marginRiil.toFixed(1)}%)</span></div>`;
 
-  // BEP
   const bepEl = document.getElementById('bep-analysis');
   if (hppPorsi > 0 && hj > hppPorsi) {
     const fc = tk + util + kem + lain;
@@ -1301,7 +1275,6 @@ function hitungHPP() {
     </div>`;
   } else bepEl.innerHTML = '<div class="no-data">Isi data untuk melihat BEP</div>';
 
-  // Rekomendasi harga
   const rekEl = document.getElementById('hpp-rekomendasi');
   if (hppPorsi > 0) {
     rekEl.innerHTML = [25,35,50,65].map(m => {
@@ -1316,7 +1289,6 @@ function hitungHPP() {
     }).join('');
   } else rekEl.innerHTML = '<div class="no-data">Isi HPP untuk rekomendasi</div>';
 
-  // Update dash HPP last
   const nama = document.getElementById('hpp-nama').value;
   if (nama && hppPorsi > 0) {
     const dashEl = document.getElementById('dash-hpp-last');
@@ -1327,50 +1299,37 @@ function hitungHPP() {
   }
 }
 
-// ═══ AUTO PENYUSUTAN DARI ASET ═══
 function updateHppAsetInfo() {
   const asetInfoEl = document.getElementById('hpp-aset-info');
-  const btnEl = document.getElementById('btn-auto-penyusutan');
   const hintEl = document.getElementById('hpp-dep-hint');
   const totalMonthlyEl = document.getElementById('hpp-aset-total-monthly');
   const perPorsiInfoEl = document.getElementById('hpp-aset-per-porsi-info');
   const asetCountEl = document.getElementById('hpp-aset-count');
-
   if (!S.aset || !S.aset.length) {
     if (asetInfoEl) asetInfoEl.style.display = 'none';
     if (hintEl) hintEl.textContent = 'Tambahkan aset di menu Dana Aset untuk kalkulasi otomatis';
     return;
   }
-
   const totalSusutBulan = S.aset.reduce((s, a) => s + (a.susut || 0), 0);
-  // Ambil porsi target dari aset (pakai rata-rata porsi target aset)
   const totalPorsiTarget = S.aset.reduce((s, a) => s + (a.porsiTarget || 50), 0) / S.aset.length;
   const bebanPerPorsi = totalSusutBulan / (totalPorsiTarget * 25);
-
   if (asetInfoEl) {
     asetInfoEl.style.display = 'block';
     if (totalMonthlyEl) totalMonthlyEl.textContent = rp(totalSusutBulan) + '/bulan dari ' + S.aset.length + ' aset';
-    if (perPorsiInfoEl) perPorsiInfoEl.textContent = `→ Beban per porsi: ${rp(bebanPerPorsi)} (target ${Math.round(totalPorsiTarget)} porsi/hari × 25 hari)`;
+    if (perPorsiInfoEl) perPorsiInfoEl.textContent = `→ Beban per porsi: ${rp(bebanPerPorsi)}`;
     if (asetCountEl) asetCountEl.textContent = S.aset.length;
   }
-  if (hintEl) hintEl.innerHTML = `💡 Ada ${S.aset.length} aset terdaftar. Klik <strong>⚡ Auto dari Aset</strong> di atas untuk isi otomatis.`;
+  if (hintEl) hintEl.innerHTML = `💡 Ada ${S.aset.length} aset. Klik <strong>⚡ Auto dari Aset</strong> di atas.`;
 }
 
 function autoIsiPenyusutan() {
-  if (!S.aset || !S.aset.length) {
-    showToast('Belum ada aset! Tambahkan di menu Dana Aset dulu.', 'error');
-    return;
-  }
-  const porsi = parseFloat(document.getElementById('hpp-porsi').value) || 1;
+  if (!S.aset || !S.aset.length) { showToast('Belum ada aset!', 'error'); return; }
   const totalSusutBulan = S.aset.reduce((s, a) => s + (a.susut || 0), 0);
-  // Pakai rata-rata porsiTarget dari semua aset
   const avgPorsiTarget = S.aset.reduce((s, a) => s + (a.porsiTarget || 50), 0) / S.aset.length;
-  // Beban per porsi: total susut bulan / (rata2 target porsi harian × 25 hari kerja)
   const bebanPerPorsi = totalSusutBulan / (avgPorsiTarget * 25);
-
   document.getElementById('hpp-depresiasi').value = Math.round(bebanPerPorsi);
   hitungHPP();
-  showToast(`✅ Penyusutan otomatis: ${rp(bebanPerPorsi)}/porsi dari ${S.aset.length} aset (total ${rp(totalSusutBulan)}/bulan)`);
+  showToast(`✅ Penyusutan otomatis: ${rp(bebanPerPorsi)}/porsi`);
 }
 
 function updateJenisTemplate() {
@@ -1412,37 +1371,27 @@ function simpanHPP() {
   };
 
   if (editingMenuId) {
-    // Update existing
     const idx = S.menu.findIndex(m => m.id === editingMenuId);
     if (idx >= 0) S.menu[idx] = item;
     editingMenuId = null;
     document.getElementById('hpp-page-title').textContent = '🧮 Kalkulator HPP & Margin';
     showToast(`Menu "${nama}" berhasil diupdate! ✏️`);
   } else {
-    // Cek duplikat nama
     const idx = S.menu.findIndex(m => m.nama === nama);
     if (idx >= 0) S.menu[idx] = item; else S.menu.push(item);
     showToast(`Menu "${nama}" tersimpan!`);
   }
-
   save(); renderMenuTable(); updateMenuDd();
   addActivity(`🍽️ Menu disimpan: ${nama} — ${rp(hj)}`);
 }
 
 function editMenu(id) {
   const m = S.menu.find(x => x.id === id);
-  if (!m) { showToast('Menu tidak ditemukan', 'error'); return; }
-
+  if (!m) return;
   editingMenuId = id;
-
-  // Arahkan ke halaman HPP
-  const btn = document.querySelector('[onclick*="showPage(\'hpp\'"]') || document.querySelector('[onclick*="showPage(\\\"hpp\\\""]');
+  const btn = document.querySelector('[onclick*="hpp"]');
   showPage('hpp', btn);
-
-  // Update title
   document.getElementById('hpp-page-title').textContent = `✏️ Edit Menu: ${m.nama}`;
-
-  // Isi form
   document.getElementById('hpp-nama').value = m.nama;
   document.getElementById('hpp-jenis').value = m.jenis || 'warung';
   document.getElementById('hpp-porsi').value = 1;
@@ -1450,44 +1399,32 @@ function editMenu(id) {
   document.getElementById('hpp-diskon').value = m.diskon || 0;
   document.getElementById('hpp-pajak').value = m.pajak || 0;
   document.getElementById('hpp-depresiasi').value = m.depresiasi || 0;
-
-  // Overhead — reverse engineer dari data tersimpan jika tidak ada
   document.getElementById('hpp-overhead-pct').value = 15;
   document.getElementById('hpp-tk').value = '';
   document.getElementById('hpp-util').value = '';
   document.getElementById('hpp-kemasan').value = '';
   document.getElementById('hpp-lain').value = '';
-
-  // Bahan
   bahanList = m.bahan ? JSON.parse(JSON.stringify(m.bahan)) : [];
-  renderBahan();
-  hitungHPP();
-  updateHppAsetInfo();
-
+  renderBahan(); hitungHPP(); updateHppAsetInfo();
   showToast(`✏️ Mode edit: ${m.nama}`, 'warning');
-  // Scroll ke atas
-  document.getElementById('page-hpp').scrollTop = 0;
 }
 
 function renderMenuTable() {
   const tb = document.getElementById('menu-table-body');
-  if (!S.menu || !S.menu.length) {
-    tb.innerHTML = '<tr><td colspan="8" class="no-data">Belum ada menu tersimpan</td></tr>';
-    return;
-  }
+  if (!S.menu || !S.menu.length) { tb.innerHTML = '<tr><td colspan="8" class="no-data">Belum ada menu tersimpan</td></tr>'; return; }
   tb.innerHTML = S.menu.map((m) => `
-    <tr ${editingMenuId === m.id ? 'style="background:rgba(249,115,22,0.06)"' : ''}>
-      <td><strong>${m.nama}</strong>${editingMenuId === m.id ? ' <span class="tag tag-amber">Sedang diedit</span>' : ''}</td>
-      <td><span class="tag tag-blue">${m.jenis || '-'}</span></td>
-      <td class="mono" style="font-size:0.8rem">${rp(m.hpp)}</td>
-      <td class="mono" style="font-size:0.8rem">${rp(m.depresiasi||0)}</td>
+    <tr ${editingMenuId === m.id ? 'class="editing-row"' : ''}>
+      <td><strong>${m.nama}</strong>${editingMenuId===m.id?'<span class="tag tag-amber" style="margin-left:6px">Editing</span>':''}</td>
+      <td><span class="tag tag-blue">${m.jenis||'-'}</span></td>
+      <td class="mono">${rp(m.hpp)}</td>
+      <td class="mono">${rp(m.depresiasi||0)}</td>
       <td><span class="text-amber">${m.margin}%</span></td>
       <td><strong class="text-green">${rp(m.hargaJual)}</strong></td>
       <td class="${m.laba>=0?'text-green':'text-red'}">${rp(m.laba)}</td>
       <td>
         <div class="flex gap-2">
-          <button class="btn btn-secondary btn-sm" onclick="editMenu(${m.id})" title="Edit Resep">✏️ Edit</button>
-          <button class="btn btn-danger btn-sm" onclick="hapusMenu(${m.id})" title="Hapus Menu">🗑</button>
+          <button class="btn btn-warning btn-sm" onclick="editMenu(${m.id})">✏️ Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="hapusMenu(${m.id})">🗑</button>
         </div>
       </td>
     </tr>`).join('');
@@ -1513,8 +1450,10 @@ function resetHPP() {
 }
 
 // ══════════════════════════════════════
-//  STOK — FIXED AVERAGE, FIFO, + FEFO
+//  STOK — WITH INLINE EDIT
 // ══════════════════════════════════════
+let editingStokId = null;
+
 function tambahStok() {
   const nama = document.getElementById('stok-nama').value.trim();
   const qty = parseFloat(document.getElementById('stok-qty').value);
@@ -1530,21 +1469,47 @@ function tambahStok() {
     item = { id: Date.now(), nama, satuan, qty: 0, layers: [], totalCost: 0, minStok };
     S.stok.push(item);
   }
-
   item.layers.push({ qty, harga, tgl, expired, sisa: qty });
   item.qty += qty;
   item.totalCost += qty * harga;
   item.minStok = minStok;
 
-  S.stokHistori.push({
-    id: Date.now(), tgl, nama, satuan, jenis: 'masuk', qty, harga, metode: '-', nilai: qty * harga,
-    expired
-  });
+  S.stokHistori.push({ id: Date.now(), tgl, nama, satuan, jenis: 'masuk', qty, harga, metode: '-', nilai: qty * harga, expired });
   save(); renderStokTable(); updateStokDd();
   ['stok-nama','stok-qty','stok-harga','stok-expired'].forEach(id => document.getElementById(id).value = '');
   showToast(`Stok ${nama} +${qty}${satuan} ditambah!`);
-  addActivity(`📥 Stok masuk: ${nama} ${qty}${satuan}${expired?' (exp:'+expired+')':''}`);
+  addActivity(`📥 Stok masuk: ${nama} ${qty}${satuan}`);
   updateNavBadge();
+}
+
+function startEditStok(id) {
+  editingStokId = id;
+  renderStokTable();
+}
+
+function cancelEditStok() {
+  editingStokId = null;
+  renderStokTable();
+}
+
+function saveEditStok(id) {
+  const item = S.stok.find(s => s.id === id);
+  if (!item) return;
+  const newNama = document.getElementById(`edit-stok-nama-${id}`).value.trim();
+  const newMin = parseFloat(document.getElementById(`edit-stok-min-${id}`).value) || 0;
+  if (!newNama) { showToast('Nama tidak boleh kosong!', 'error'); return; }
+  item.nama = newNama;
+  item.minStok = newMin;
+  editingStokId = null;
+  save(); renderStokTable(); updateStokDd();
+  showToast(`Stok "${newNama}" berhasil diupdate`);
+}
+
+function hapusStokItem(id) {
+  if (!confirm('Hapus item stok ini beserta semua datanya?')) return;
+  S.stok = S.stok.filter(s => s.id !== id);
+  save(); renderStokTable(); updateStokDd();
+  showToast('Item stok dihapus');
 }
 
 function keluarStok() {
@@ -1552,223 +1517,173 @@ function keluarStok() {
   const qty = parseFloat(document.getElementById('stok-keluar-qty').value);
   const metode = document.getElementById('stok-keluar-metode').value;
   if (!nama || !qty) { showToast('Lengkapi data!', 'error'); return; }
-
   const item = S.stok.find(s => s.nama === nama);
   if (!item) { showToast('Bahan tidak ada!', 'error'); return; }
   if (qty > item.qty) { showToast(`Stok tidak cukup! Tersisa: ${fmt(item.qty)} ${item.satuan}`, 'error'); return; }
 
   let hppTotal = 0;
-
   if (metode === 'average') {
-    // ═══ AVERAGE: HPP = rata-rata tertimbang dari semua layer ═══
     const avgPrice = item.totalCost / item.qty;
     hppTotal = avgPrice * qty;
     item.qty -= qty;
     item.totalCost -= hppTotal;
-    // Proporsi kurangi dari setiap layer
-    const ratio = qty / (item.qty + qty); // ratio sebelum dikurangi
-    item.layers.forEach(l => {
-      const dikurangi = l.sisa * ratio;
-      l.sisa = Math.max(0, l.sisa - dikurangi);
-    });
+    const ratio = qty / (item.qty + qty);
+    item.layers.forEach(l => { const d = l.sisa * ratio; l.sisa = Math.max(0, l.sisa - d); });
     item.layers = item.layers.filter(l => l.sisa > 0.0001);
-
   } else if (metode === 'fifo') {
-    // ═══ FIFO: Keluarkan dari layer paling lama (tgl paling awal) ═══
-    const sortedLayers = [...item.layers].sort((a, b) => (a.tgl || '') > (b.tgl || '') ? 1 : -1);
+    const sortedLayers = [...item.layers].sort((a, b) => (a.tgl||'')>(b.tgl||'')?1:-1);
     let sisa = qty;
     for (let l of sortedLayers) {
-      const origLayer = item.layers.find(x => x === l);
-      if (!origLayer || origLayer.sisa <= 0) continue;
-      const ambil = Math.min(origLayer.sisa, sisa);
-      hppTotal += ambil * origLayer.harga;
-      origLayer.sisa -= ambil;
-      sisa -= ambil;
+      const orig = item.layers.find(x => x === l); if (!orig || orig.sisa <= 0) continue;
+      const ambil = Math.min(orig.sisa, sisa); hppTotal += ambil * orig.harga; orig.sisa -= ambil; sisa -= ambil;
       if (sisa <= 0.0001) break;
     }
-    item.qty -= qty;
-    item.totalCost = item.layers.reduce((s, l) => s + (l.sisa * l.harga), 0);
-    item.layers = item.layers.filter(l => l.sisa > 0.0001);
-
+    item.qty -= qty; item.totalCost = item.layers.reduce((s,l)=>s+(l.sisa*l.harga),0);
+    item.layers = item.layers.filter(l=>l.sisa>0.0001);
   } else if (metode === 'fefo') {
-    // ═══ FEFO: Keluarkan dari layer yang paling cepat kadaluarsa ═══
-    // Layer tanpa expired date diurutkan belakangan (dianggap tidak kadaluarsa)
-    const sortedLayers = [...item.layers].sort((a, b) => {
-      if (!a.expired && !b.expired) return (a.tgl || '') > (b.tgl || '') ? 1 : -1;
-      if (!a.expired) return 1;
-      if (!b.expired) return -1;
-      return a.expired > b.expired ? 1 : -1;
-    });
+    const sortedLayers = [...item.layers].sort((a,b)=>{if(!a.expired&&!b.expired)return 0;if(!a.expired)return 1;if(!b.expired)return -1;return a.expired>b.expired?1:-1;});
     let sisa = qty;
     for (let l of sortedLayers) {
-      const origLayer = item.layers.find(x => x === l);
-      if (!origLayer || origLayer.sisa <= 0) continue;
-      const ambil = Math.min(origLayer.sisa, sisa);
-      hppTotal += ambil * origLayer.harga;
-      origLayer.sisa -= ambil;
-      sisa -= ambil;
-      if (sisa <= 0.0001) break;
+      const orig = item.layers.find(x=>x===l); if(!orig||orig.sisa<=0) continue;
+      const ambil = Math.min(orig.sisa,sisa); hppTotal+=ambil*orig.harga; orig.sisa-=ambil; sisa-=ambil;
+      if(sisa<=0.0001) break;
     }
-    item.qty -= qty;
-    item.totalCost = item.layers.reduce((s, l) => s + (l.sisa * l.harga), 0);
-    item.layers = item.layers.filter(l => l.sisa > 0.0001);
+    item.qty-=qty; item.totalCost=item.layers.reduce((s,l)=>s+(l.sisa*l.harga),0);
+    item.layers=item.layers.filter(l=>l.sisa>0.0001);
   }
-
-  // Prevent negative
   if (item.totalCost < 0) item.totalCost = 0;
   if (item.qty < 0) item.qty = 0;
 
-  S.stokHistori.push({
-    id: Date.now(), tgl: today(), nama, satuan: item.satuan,
-    jenis: 'keluar', qty, harga: hppTotal / qty, metode, nilai: hppTotal
-  });
+  S.stokHistori.push({ id:Date.now(), tgl:today(), nama, satuan:item.satuan, jenis:'keluar', qty, harga:hppTotal/qty, metode, nilai:hppTotal });
   save(); renderStokTable(); renderHistoriStok(); updateStokKeluar();
   document.getElementById('stok-keluar-qty').value = '';
-  showToast(`Stok keluar: ${nama} ${qty}${item.satuan} via ${metode.toUpperCase()} — HPP ${rp(hppTotal)}`);
-  addActivity(`📤 Stok keluar: ${nama} ${qty}${item.satuan} [${metode.toUpperCase()}]`);
+  showToast(`Stok keluar: ${nama} ${qty}${item.satuan} [${metode.toUpperCase()}]`);
+  addActivity(`📤 Stok keluar: ${nama} ${qty}${item.satuan}`);
   updateNavBadge();
 }
 
-// ═══ HELPER HPP ═══
 const avgHPP = item => {
-  if (item.qty <= 0) return 0;
-  // Recalculate dari layers yang ada
-  const totalSisa = item.layers.reduce((s, l) => s + l.sisa, 0);
-  const totalCost = item.layers.reduce((s, l) => s + (l.sisa * l.harga), 0);
-  return totalSisa > 0 ? totalCost / totalSisa : 0;
+  const totalSisa = item.layers.reduce((s,l)=>s+l.sisa,0);
+  const totalCost = item.layers.reduce((s,l)=>s+(l.sisa*l.harga),0);
+  return totalSisa > 0 ? totalCost/totalSisa : 0;
 };
-
-const fifoHPP = item => {
-  const sortedLayers = [...item.layers]
-    .filter(l => l.sisa > 0)
-    .sort((a, b) => (a.tgl || '') > (b.tgl || '') ? 1 : -1);
-  return sortedLayers.length ? sortedLayers[0].harga : 0;
-};
-
-const fefoHPP = item => {
-  const sorted = [...item.layers]
-    .filter(l => l.sisa > 0)
-    .sort((a, b) => {
-      if (!a.expired && !b.expired) return (a.tgl || '') > (b.tgl || '') ? 1 : -1;
-      if (!a.expired) return 1;
-      if (!b.expired) return -1;
-      return a.expired > b.expired ? 1 : -1;
-    });
-  return sorted.length ? sorted[0].harga : 0;
-};
-
-const getNearestExpiry = item => {
-  const withExp = item.layers.filter(l => l.sisa > 0 && l.expired);
-  if (!withExp.length) return null;
-  return withExp.sort((a, b) => a.expired > b.expired ? 1 : -1)[0].expired;
-};
+const fifoHPP = item => { const s=[...item.layers].filter(l=>l.sisa>0).sort((a,b)=>(a.tgl||'')>(b.tgl||'')?1:-1); return s.length?s[0].harga:0; };
+const fefoHPP = item => { const s=[...item.layers].filter(l=>l.sisa>0).sort((a,b)=>{if(!a.expired&&!b.expired)return 0;if(!a.expired)return 1;if(!b.expired)return -1;return a.expired>b.expired?1:-1;}); return s.length?s[0].harga:0; };
+const getNearestExpiry = item => { const w=item.layers.filter(l=>l.sisa>0&&l.expired); if(!w.length)return null; return w.sort((a,b)=>a.expired>b.expired?1:-1)[0].expired; };
 
 function renderStokTable() {
   const tb = document.getElementById('stok-table-body');
-  if (!S.stok.length) {
-    tb.innerHTML = '<tr><td colspan="6" class="no-data">Belum ada stok</td></tr>';
-    document.getElementById('stok-total-item').textContent = '0';
-    document.getElementById('stok-low-count').textContent = '0';
-    return;
-  }
-  const low = S.stok.filter(s => s.qty <= s.minStok).length;
+  if (!S.stok.length) { tb.innerHTML='<tr><td colspan="6" class="no-data">Belum ada stok</td></tr>'; document.getElementById('stok-total-item').textContent='0'; document.getElementById('stok-low-count').textContent='0'; return; }
+  const low = S.stok.filter(s=>s.qty<=s.minStok).length;
   document.getElementById('stok-total-item').textContent = S.stok.length;
   document.getElementById('stok-low-count').textContent = low;
-
   const todayDate = today();
+
   tb.innerHTML = S.stok.map(s => {
     const avg = avgHPP(s);
-    const fifo = fifoHPP(s);
-    const nilai = avg * s.qty;
     const isLow = s.qty <= s.minStok;
     const nearExp = getNearestExpiry(s);
-    const isExpiredSoon = nearExp && nearExp <= new Date(Date.now() + 3 * 86400000).toISOString().split('T')[0];
+    const isExpiredSoon = nearExp && nearExp <= new Date(Date.now()+3*86400000).toISOString().split('T')[0];
     const isExpired = nearExp && nearExp < todayDate;
+
+    if (editingStokId === s.id) {
+      return `<tr class="editing-row">
+        <td colspan="6">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 0">
+            <div style="flex:2;min-width:120px">
+              <div class="br-label">Nama Bahan</div>
+              <input id="edit-stok-nama-${s.id}" class="inline-edit-input" value="${s.nama}">
+            </div>
+            <div style="flex:1;min-width:80px">
+              <div class="br-label">Min. Stok</div>
+              <input id="edit-stok-min-${s.id}" type="number" class="inline-edit-input" value="${s.minStok||0}">
+            </div>
+            <div style="display:flex;gap:6px;align-items:flex-end;padding-bottom:2px">
+              <button class="btn btn-primary btn-sm" onclick="saveEditStok(${s.id})">✓ Simpan</button>
+              <button class="btn btn-secondary btn-sm" onclick="cancelEditStok()">✕ Batal</button>
+            </div>
+            <div style="font-size:0.72rem;color:var(--text-tertiary)">Stok: ${fmt(s.qty)} ${s.satuan} | Avg HPP: ${rp(avg)}</div>
+          </div>
+        </td>
+      </tr>`;
+    }
 
     return `<tr>
       <td><strong>${s.nama}</strong><br><span style="font-size:0.68rem;color:var(--text-tertiary)">${s.satuan} · ${s.layers.filter(l=>l.sisa>0).length} batch</span></td>
       <td>
         <span class="${isLow?'text-red font-bold':'text-green'}">${fmt(s.qty)} ${s.satuan}</span>
         <div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:${Math.min(100,s.qty/Math.max(s.qty,s.minStok*2)*100).toFixed(0)}%;background:${isLow?'var(--error)':'var(--success)'}"></div></div>
+        <div style="font-size:0.62rem;color:var(--text-tertiary)">min: ${s.minStok||0}</div>
       </td>
       <td class="mono" style="font-size:0.78rem">${rp(avg)}</td>
-      <td class="mono" style="font-size:0.78rem">${rp(fifo)}</td>
-      <td style="font-size:0.74rem">${nearExp ? `<span class="${isExpired?'text-red font-bold':isExpiredSoon?'text-amber':''}">${isExpired?'⛔ ':isExpiredSoon?'⚠️ ':''}${nearExp}</span>` : '<span style="color:var(--text-tertiary)">—</span>'}</td>
+      <td style="font-size:0.74rem">${nearExp?`<span class="${isExpired?'text-red font-bold':isExpiredSoon?'text-amber':''}">${isExpired?'⛔ ':isExpiredSoon?'⚠️ ':''}${nearExp}</span>`:'<span style="color:var(--text-tertiary)">—</span>'}</td>
+      <td><span class="tag ${isExpired?'tag-red':isLow?'tag-red':isExpiredSoon?'tag-amber':'tag-green'}">${isExpired?'⛔ Kadaluarsa':isLow?'⚠ Kritis':isExpiredSoon?'⚠ Mau Exp':'✓ Aman'}</span></td>
       <td>
-        <span class="tag ${isExpired?'tag-red':isLow?'tag-red':isExpiredSoon?'tag-amber':'tag-green'}">
-          ${isExpired?'⛔ Kadaluarsa':isLow?'⚠ Kritis':isExpiredSoon?'⚠ Mau Exp':'✓ Aman'}
-        </span>
+        <div class="flex gap-2">
+          <button class="btn btn-warning btn-sm" onclick="startEditStok(${s.id})" title="Edit">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="hapusStokItem(${s.id})" title="Hapus">🗑</button>
+        </div>
       </td>
     </tr>`;
   }).join('');
-  renderHistoriStok();
 }
 
 function renderHistoriStok() {
   const filter = document.getElementById('stok-filter-bahan').value;
-  const data = filter ? S.stokHistori.filter(h => h.nama === filter) : S.stokHistori;
+  const data = filter ? S.stokHistori.filter(h=>h.nama===filter) : S.stokHistori;
   const tb = document.getElementById('stok-histori-body');
-  if (!data.length) { tb.innerHTML = '<tr><td colspan="7" class="no-data">Belum ada histori</td></tr>'; return; }
-  tb.innerHTML = [...data].reverse().slice(0, 60).map(h => `
+  if (!data.length) { tb.innerHTML='<tr><td colspan="7" class="no-data">Belum ada histori</td></tr>'; return; }
+  tb.innerHTML = [...data].reverse().slice(0,60).map(h=>`
     <tr>
       <td>${h.tgl}</td><td>${h.nama}</td>
       <td><span class="tag ${h.jenis==='masuk'?'tag-green':'tag-red'}">${h.jenis==='masuk'?'📥 Masuk':'📤 Keluar'}</span></td>
       <td>${fmt(h.qty)} ${h.satuan}</td>
       <td class="mono" style="font-size:0.78rem">${rp(h.harga)}</td>
       <td>${h.metode==='-'?`<span style="color:var(--text-tertiary)">Pembelian${h.expired?' <span class="tag tag-amber">exp:'+h.expired+'</span>':''}</span>`:`<span class="tag tag-blue">${h.metode.toUpperCase()}</span>`}</td>
-      <td class="mono" style="font-size:0.78rem">${rp(h.nilai)}</td>
+      <td class="mono">${rp(h.nilai)}</td>
     </tr>`).join('');
 }
 
 function updateStokDd() {
   const s = document.getElementById('stok-keluar-nama');
   const f = document.getElementById('stok-filter-bahan');
-  const opts = S.stok.map(st => `<option value="${st.nama}">${st.nama} (${fmt(st.qty)} ${st.satuan})</option>`).join('');
+  const opts = S.stok.map(st=>`<option value="${st.nama}">${st.nama} (${fmt(st.qty)} ${st.satuan})</option>`).join('');
   s.innerHTML = opts || '<option>Belum ada stok</option>';
-  f.innerHTML = '<option value="">Semua Bahan</option>' + S.stok.map(st => `<option value="${st.nama}">${st.nama}</option>`).join('');
+  f.innerHTML = '<option value="">Semua Bahan</option>' + S.stok.map(st=>`<option value="${st.nama}">${st.nama}</option>`).join('');
 }
 
 function updateStokKeluar() {
   const nama = document.getElementById('stok-keluar-nama').value;
-  const qty = parseFloat(document.getElementById('stok-keluar-qty').value) || 0;
+  const qty = parseFloat(document.getElementById('stok-keluar-qty').value)||0;
   const metode = document.getElementById('stok-keluar-metode').value;
-  const item = S.stok.find(s => s.nama === nama);
+  const item = S.stok.find(s=>s.nama===nama);
   const el = document.getElementById('stok-keluar-preview');
-  if (!item) { el.textContent = 'Pilih bahan dan isi jumlah untuk preview HPP'; return; }
-
-  let hpp = 0, info = '';
-  if (metode === 'average') {
-    hpp = avgHPP(item);
-    info = `<strong>📊 Average:</strong> HPP rata-rata = ${rp(hpp)}/${item.satuan}`;
-  } else if (metode === 'fifo') {
-    hpp = fifoHPP(item);
-    const layers = item.layers.filter(l=>l.sisa>0).sort((a,b) => (a.tgl||'')>(b.tgl||'')?1:-1);
-    info = `<strong>📅 FIFO:</strong> Ambil dari batch terlama (${layers[0]?.tgl||'?'}) = ${rp(hpp)}/${item.satuan}`;
-  } else if (metode === 'fefo') {
-    hpp = fefoHPP(item);
-    const sorted = item.layers.filter(l=>l.sisa>0).sort((a,b)=>{if(!a.expired&&!b.expired)return 0;if(!a.expired)return 1;if(!b.expired)return -1;return a.expired>b.expired?1:-1;});
-    info = `<strong>🗓 FEFO:</strong> Ambil dari yang paling cepat kadaluarsa (${sorted[0]?.expired||'tidak ada exp date'}) = ${rp(hpp)}/${item.satuan}`;
-  }
-
-  const total = hpp * qty;
-  const cukup = qty <= item.qty;
-  el.innerHTML = `${info}<br>Qty dipakai: ${qty} → Total HPP: <strong>${rp(total)}</strong><br>Stok tersedia: ${fmt(item.qty)} ${item.satuan}${!cukup?'<br><strong style="color:var(--error)">⚠ Stok tidak cukup!</strong>':''}`;
-  el.className = `info-box${!cukup?' danger':''}`;
+  if (!item) { el.textContent='Pilih bahan dan isi jumlah untuk preview HPP'; return; }
+  let hpp=0,info='';
+  if (metode==='average') { hpp=avgHPP(item); info=`<strong>📊 Average:</strong> HPP = ${rp(hpp)}/${item.satuan}`; }
+  else if (metode==='fifo') { hpp=fifoHPP(item); const layers=item.layers.filter(l=>l.sisa>0).sort((a,b)=>(a.tgl||'')>(b.tgl||'')?1:-1); info=`<strong>📅 FIFO:</strong> Batch terlama (${layers[0]?.tgl||'?'}) = ${rp(hpp)}/${item.satuan}`; }
+  else if (metode==='fefo') { hpp=fefoHPP(item); const sorted=item.layers.filter(l=>l.sisa>0).sort((a,b)=>{if(!a.expired&&!b.expired)return 0;if(!a.expired)return 1;if(!b.expired)return -1;return a.expired>b.expired?1:-1;}); info=`<strong>🗓 FEFO:</strong> Kadaluarsa (${sorted[0]?.expired||'n/a'}) = ${rp(hpp)}/${item.satuan}`; }
+  const total=hpp*qty, cukup=qty<=item.qty;
+  el.innerHTML=`${info}<br>Qty: ${qty} → HPP Total: <strong>${rp(total)}</strong><br>Stok: ${fmt(item.qty)} ${item.satuan}${!cukup?'<br><strong style="color:var(--error)">⚠ Stok tidak cukup!</strong>':''}`;
+  el.className=`info-box${!cukup?' danger':''}`;
 }
 
 function updateNavBadge() {
-  const low = S.stok.filter(s => s.qty <= s.minStok).length;
+  const low = S.stok.filter(s=>s.qty<=s.minStok).length;
   const b = document.getElementById('nav-stok-badge');
-  if (b) { b.style.display = low > 0 ? 'inline-flex' : 'none'; b.textContent = low; }
+  if (b) { b.style.display=low>0?'inline-flex':'none'; b.textContent=low; }
 }
 
 // ══════════════════════════════════════
-//  TRANSAKSI
+//  TRANSAKSI — WITH EDIT
 // ══════════════════════════════════════
+let editingTrxId = null;
+let editingExpId = null;
+
 function updateMenuDd() {
   const s = document.getElementById('trx-menu');
   s.innerHTML = '<option value="">-- Pilih Menu --</option>' +
-    S.menu.map(m => `<option value="${m.id}" data-harga="${m.hargaJual}" data-hpp="${m.hpp}">${m.nama} — ${rp(m.hargaJual)}</option>`).join('');
+    S.menu.map(m=>`<option value="${m.id}" data-harga="${m.hargaJual}" data-hpp="${m.hpp}">${m.nama} — ${rp(m.hargaJual)}</option>`).join('');
 }
 
 function autoFillHarga() {
@@ -1778,101 +1693,141 @@ function autoFillHarga() {
 }
 
 function calcTrxTotal() {
-  const qty = parseInt(document.getElementById('trx-qty').value) || 0;
-  const harga = parseFloat(document.getElementById('trx-harga').value) || 0;
+  const qty = parseInt(document.getElementById('trx-qty').value)||0;
+  const harga = parseFloat(document.getElementById('trx-harga').value)||0;
   const s = document.getElementById('trx-menu');
   const o = s.options[s.selectedIndex];
-  const hpp = o && o.dataset.hpp ? parseFloat(o.dataset.hpp) : 0;
-  const total = qty * harga, totalHPP = qty * hpp, laba = total - totalHPP;
-  document.getElementById('trx-preview').innerHTML = `Total: <strong>${rp(total)}</strong> | HPP: ${rp(totalHPP)} | Laba: <strong class="${laba>=0?'text-green':'text-red'}">${rp(laba)}</strong>`;
+  const hpp = o&&o.dataset.hpp?parseFloat(o.dataset.hpp):0;
+  const total=qty*harga, totalHPP=qty*hpp, laba=total-totalHPP;
+  document.getElementById('trx-preview').innerHTML=`Total: <strong>${rp(total)}</strong> | HPP: ${rp(totalHPP)} | Laba: <strong class="${laba>=0?'text-green':'text-red'}">${rp(laba)}</strong>`;
 }
 
 function simpanTrx() {
   const menuId = parseInt(document.getElementById('trx-menu').value);
-  const qty = parseInt(document.getElementById('trx-qty').value) || 0;
-  const harga = parseFloat(document.getElementById('trx-harga').value) || 0;
-  const waktu = document.getElementById('trx-waktu').value || nowDT();
+  const qty = parseInt(document.getElementById('trx-qty').value)||0;
+  const harga = parseFloat(document.getElementById('trx-harga').value)||0;
+  const waktu = document.getElementById('trx-waktu').value||nowDT();
   const catatan = document.getElementById('trx-catatan').value;
-  if (!menuId || qty <= 0 || harga <= 0) { showToast('Lengkapi data!', 'error'); return; }
-  const menu = S.menu.find(m => m.id === menuId);
-  const total = qty * harga, totalHPP = qty * (menu ? menu.hpp : 0), laba = total - totalHPP;
-  S.transaksi.push({ id: Date.now(), menuId, menuNama: menu ? menu.nama : 'Manual', qty, harga, total, hpp: menu ? menu.hpp : 0, totalHPP, laba, waktu, catatan, jenis: 'jual' });
+  if (!menuId||qty<=0||harga<=0) { showToast('Lengkapi data!','error'); return; }
+  const menu = S.menu.find(m=>m.id===menuId);
+  const total=qty*harga, totalHPP=qty*(menu?menu.hpp:0), laba=total-totalHPP;
+  S.transaksi.push({ id:Date.now(), menuId, menuNama:menu?menu.nama:'Manual', qty, harga, total, hpp:menu?menu.hpp:0, totalHPP, laba, waktu, catatan, jenis:'jual' });
   save(); renderTrxTable(); renderTrxSummary(); renderDashboard();
-  document.getElementById('trx-qty').value = 1;
-  document.getElementById('trx-catatan').value = '';
-  showToast(`Transaksi ${menu ? menu.nama : ''} x${qty} tersimpan!`);
-  addActivity(`💳 Penjualan: ${menu ? menu.nama : 'Menu'} x${qty} = ${rp(total)}`);
+  document.getElementById('trx-qty').value=1; document.getElementById('trx-catatan').value='';
+  showToast(`Transaksi ${menu?menu.nama:''} x${qty} tersimpan!`);
+  addActivity(`💳 Penjualan: ${menu?menu.nama:'Menu'} x${qty} = ${rp(total)}`);
 }
 
 function simpanExpense() {
   const kat = document.getElementById('exp-kategori').value;
   const ket = document.getElementById('exp-ket').value;
-  const jumlah = parseFloat(document.getElementById('exp-jumlah').value) || 0;
-  const tgl = document.getElementById('exp-tanggal').value || today();
-  if (jumlah <= 0) { showToast('Isi jumlah!', 'error'); return; }
-  S.expenses.push({ id: Date.now(), kategori: kat, keterangan: ket, jumlah, tgl, jenis: 'expense' });
+  const jumlah = parseFloat(document.getElementById('exp-jumlah').value)||0;
+  const tgl = document.getElementById('exp-tanggal').value||today();
+  if (jumlah<=0) { showToast('Isi jumlah!','error'); return; }
+  S.expenses.push({ id:Date.now(), kategori:kat, keterangan:ket, jumlah, tgl, jenis:'expense' });
   save(); renderTrxTable(); renderTrxSummary();
-  document.getElementById('exp-jumlah').value = '';
-  document.getElementById('exp-ket').value = '';
+  document.getElementById('exp-jumlah').value=''; document.getElementById('exp-ket').value='';
   showToast(`Pengeluaran ${kat}: ${rp(jumlah)} tersimpan!`);
   addActivity(`💸 Pengeluaran: ${kat} ${rp(jumlah)}`);
 }
 
+function startEditTrx(id) { editingTrxId = id; renderTrxTable(); }
+function cancelEditTrx() { editingTrxId = null; renderTrxTable(); }
+function saveEditTrx(id) {
+  const t = S.transaksi.find(x=>x.id===id); if (!t) return;
+  const newQty = parseInt(document.getElementById(`edit-trx-qty-${id}`).value)||t.qty;
+  const newHarga = parseFloat(document.getElementById(`edit-trx-harga-${id}`).value)||t.harga;
+  const newCat = document.getElementById(`edit-trx-cat-${id}`).value||t.catatan;
+  t.qty=newQty; t.harga=newHarga; t.catatan=newCat;
+  t.total=newQty*newHarga; t.totalHPP=newQty*t.hpp; t.laba=t.total-t.totalHPP;
+  editingTrxId=null; save(); renderTrxTable(); renderTrxSummary(); renderDashboard();
+  showToast('Transaksi diupdate!');
+}
+function startEditExp(id) { editingExpId=id; renderTrxTable(); }
+function cancelEditExp() { editingExpId=null; renderTrxTable(); }
+function saveEditExp(id) {
+  const e = S.expenses.find(x=>x.id===id); if (!e) return;
+  const newJumlah = parseFloat(document.getElementById(`edit-exp-jumlah-${id}`).value)||e.jumlah;
+  const newKet = document.getElementById(`edit-exp-ket-${id}`).value||e.keterangan;
+  e.jumlah=newJumlah; e.keterangan=newKet;
+  editingExpId=null; save(); renderTrxTable(); renderTrxSummary();
+  showToast('Pengeluaran diupdate!');
+}
+
 function renderTrxTable() {
   const fd = document.getElementById('trx-filter-date').value;
-  const trx = fd ? S.transaksi.filter(t => t.waktu.startsWith(fd)) : S.transaksi;
-  const exp = fd ? S.expenses.filter(e => e.tgl === fd) : S.expenses;
-  const all = [...trx.map(t => ({ ...t, _t: 'jual' })), ...exp.map(e => ({ ...e, _t: 'expense' }))].sort((a, b) => (b.waktu || b.tgl) > (a.waktu || a.tgl) ? 1 : -1);
+  const trx = fd?S.transaksi.filter(t=>t.waktu.startsWith(fd)):S.transaksi;
+  const exp = fd?S.expenses.filter(e=>e.tgl===fd):S.expenses;
+  const all = [...trx.map(t=>({...t,_t:'jual'})),...exp.map(e=>({...e,_t:'expense'}))].sort((a,b)=>(b.waktu||b.tgl)>(a.waktu||a.tgl)?1:-1);
   const tb = document.getElementById('trx-table-body');
-  if (!all.length) { tb.innerHTML = '<tr><td colspan="8" class="no-data">Belum ada transaksi</td></tr>'; return; }
+  if (!all.length) { tb.innerHTML='<tr><td colspan="8" class="no-data">Belum ada transaksi</td></tr>'; return; }
   tb.innerHTML = all.map(t => {
-    if (t._t === 'jual') return `<tr>
-      <td style="font-size:0.74rem;color:var(--text-tertiary)">${t.waktu}</td>
-      <td><strong>${t.menuNama}</strong>${t.catatan ? `<br><span style="font-size:0.68rem;color:var(--text-tertiary)">${t.catatan}</span>` : ''}</td>
-      <td><span class="tag tag-green">Penjualan</span></td>
-      <td>${t.qty}</td>
-      <td class="mono" style="font-size:0.8rem">${rp(t.harga)}</td>
-      <td class="text-green"><strong>${rp(t.total)}</strong></td>
-      <td class="${t.laba >= 0 ? 'text-green' : 'text-red'}">${rp(t.laba)}</td>
-      <td><button class="btn btn-danger btn-sm" onclick="hapusTrx(${t.id})">✕</button></td>
-    </tr>`;
+    if (t._t==='jual') {
+      if (editingTrxId===t.id) {
+        return `<tr class="editing-row"><td style="font-size:0.72rem;color:var(--text-tertiary)">${t.waktu}</td>
+          <td><strong>${t.menuNama}</strong></td>
+          <td><span class="tag tag-green">Penjualan</span></td>
+          <td><input id="edit-trx-qty-${t.id}" type="number" class="inline-edit-input" value="${t.qty}" style="width:60px"></td>
+          <td><input id="edit-trx-harga-${t.id}" type="number" class="inline-edit-input" value="${t.harga}" style="width:100px"></td>
+          <td><input id="edit-trx-cat-${t.id}" class="inline-edit-input" value="${t.catatan||''}" placeholder="catatan" style="width:120px"></td>
+          <td class="${t.laba>=0?'text-green':'text-red'}">${rp(t.laba)}</td>
+          <td><div class="edit-actions"><button class="btn btn-primary btn-sm" onclick="saveEditTrx(${t.id})">✓</button><button class="btn btn-secondary btn-sm" onclick="cancelEditTrx()">✕</button></div></td>
+        </tr>`;
+      }
+      return `<tr>
+        <td style="font-size:0.74rem;color:var(--text-tertiary)">${t.waktu}</td>
+        <td><strong>${t.menuNama}</strong>${t.catatan?`<br><span style="font-size:0.68rem;color:var(--text-tertiary)">${t.catatan}</span>`:''}</td>
+        <td><span class="tag tag-green">Penjualan</span></td>
+        <td>${t.qty}</td>
+        <td class="mono">${rp(t.harga)}</td>
+        <td class="text-green"><strong>${rp(t.total)}</strong></td>
+        <td class="${t.laba>=0?'text-green':'text-red'}">${rp(t.laba)}</td>
+        <td><div class="flex gap-2"><button class="btn btn-warning btn-sm" onclick="startEditTrx(${t.id})">✏️</button><button class="btn btn-danger btn-sm" onclick="hapusTrx(${t.id})">🗑</button></div></td>
+      </tr>`;
+    }
+    if (editingExpId===t.id) {
+      return `<tr class="editing-row"><td>${t.tgl}</td>
+        <td><input id="edit-exp-ket-${t.id}" class="inline-edit-input" value="${t.keterangan||''}" style="width:140px"></td>
+        <td><span class="tag tag-red">Pengeluaran</span></td><td>—</td><td>—</td>
+        <td><input id="edit-exp-jumlah-${t.id}" type="number" class="inline-edit-input" value="${t.jumlah}" style="width:100px"></td>
+        <td class="text-red">-${rp(t.jumlah)}</td>
+        <td><div class="edit-actions"><button class="btn btn-primary btn-sm" onclick="saveEditExp(${t.id})">✓</button><button class="btn btn-secondary btn-sm" onclick="cancelEditExp()">✕</button></div></td>
+      </tr>`;
+    }
     return `<tr>
       <td style="font-size:0.74rem;color:var(--text-tertiary)">${t.tgl}</td>
-      <td>${t.keterangan || t.kategori}</td>
+      <td>${t.keterangan||t.kategori}</td>
       <td><span class="tag tag-red">Pengeluaran</span></td>
       <td>—</td><td>—</td>
       <td class="text-red">-${rp(t.jumlah)}</td>
       <td class="text-red">-${rp(t.jumlah)}</td>
-      <td><button class="btn btn-danger btn-sm" onclick="hapusExp(${t.id})">✕</button></td>
+      <td><div class="flex gap-2"><button class="btn btn-warning btn-sm" onclick="startEditExp(${t.id})">✏️</button><button class="btn btn-danger btn-sm" onclick="hapusExp(${t.id})">🗑</button></div></td>
     </tr>`;
   }).join('');
 }
 
-function hapusTrx(id) { S.transaksi = S.transaksi.filter(t => t.id !== id); save(); renderTrxTable(); renderTrxSummary(); renderDashboard(); }
-function hapusExp(id) { S.expenses = S.expenses.filter(e => e.id !== id); save(); renderTrxTable(); renderTrxSummary(); }
-function clearTrxFilter() { document.getElementById('trx-filter-date').value = ''; renderTrxTable(); }
+function hapusTrx(id) { S.transaksi=S.transaksi.filter(t=>t.id!==id); save(); renderTrxTable(); renderTrxSummary(); renderDashboard(); }
+function hapusExp(id) { S.expenses=S.expenses.filter(e=>e.id!==id); save(); renderTrxTable(); renderTrxSummary(); }
+function clearTrxFilter() { document.getElementById('trx-filter-date').value=''; renderTrxTable(); }
 
 function renderTrxSummary() {
-  const tod = today();
-  const tt = S.transaksi.filter(t => t.waktu.startsWith(tod));
-  const te = S.expenses.filter(e => e.tgl === tod);
-  const omzet = tt.reduce((s, t) => s + t.total, 0);
-  const hpp = tt.reduce((s, t) => s + t.totalHPP, 0);
-  const exp = te.reduce((s, e) => s + e.jumlah, 0);
-  const laba = omzet - hpp - exp;
-  const el = document.getElementById('trx-today-summary');
-  if (!tt.length && !te.length) { el.innerHTML = '<div class="no-data"><div class="nd-icon">📊</div>Belum ada transaksi hari ini</div>'; return; }
-  el.innerHTML = `
+  const tod=today();
+  const tt=S.transaksi.filter(t=>t.waktu.startsWith(tod));
+  const te=S.expenses.filter(e=>e.tgl===tod);
+  const omzet=tt.reduce((s,t)=>s+t.total,0), hpp=tt.reduce((s,t)=>s+t.totalHPP,0), exp=te.reduce((s,e)=>s+e.jumlah,0), laba=omzet-hpp-exp;
+  const el=document.getElementById('trx-today-summary');
+  if (!tt.length&&!te.length) { el.innerHTML='<div class="no-data"><div class="nd-icon">📊</div>Belum ada transaksi hari ini</div>'; return; }
+  el.innerHTML=`
     <div class="brow"><span class="bl">Transaksi</span><span class="bv">${tt.length}x</span></div>
     <div class="brow"><span class="bl">Omzet</span><span class="bv text-green">${rp(omzet)}</span></div>
     <div class="brow"><span class="bl">HPP</span><span class="bv text-red">${rp(hpp)}</span></div>
     <div class="brow"><span class="bl">Pengeluaran</span><span class="bv text-red">${rp(exp)}</span></div>
     <div class="divider"></div>
-    <div class="brow total-row"><span class="bl">Laba Bersih</span><span class="bv ${laba >= 0 ? 'text-green' : 'text-red'}">${rp(laba)}</span></div>
-    <div class="brow"><span class="bl">Margin</span><span class="bv">${omzet > 0 ? (laba / omzet * 100).toFixed(1) + '%' : '0%'}</span></div>`;
-  const expEl = document.getElementById('exp-today-list');
-  if (!te.length) { expEl.innerHTML = '<div class="no-data"><div class="nd-icon">💸</div>Belum ada pengeluaran</div>'; return; }
-  expEl.innerHTML = te.map(e => `<div class="brow"><span class="bl">${e.kategori}: ${e.keterangan || '—'}</span><span class="bv text-red">-${rp(e.jumlah)}</span></div>`).join('') +
+    <div class="brow total-row"><span class="bl">Laba Bersih</span><span class="bv ${laba>=0?'text-green':'text-red'}">${rp(laba)}</span></div>
+    <div class="brow"><span class="bl">Margin</span><span class="bv">${omzet>0?(laba/omzet*100).toFixed(1)+'%':'0%'}</span></div>`;
+  const expEl=document.getElementById('exp-today-list');
+  if (!te.length) { expEl.innerHTML='<div class="no-data"><div class="nd-icon">💸</div>Belum ada pengeluaran</div>'; return; }
+  expEl.innerHTML=te.map(e=>`<div class="brow"><span class="bl">${e.kategori}: ${e.keterangan||'—'}</span><span class="bv text-red">-${rp(e.jumlah)}</span></div>`).join('')+
     `<div class="divider"></div><div class="brow total-row"><span class="bl">Total</span><span class="bv text-red">${rp(exp)}</span></div>`;
 }
 
@@ -1880,112 +1835,70 @@ function renderTrxSummary() {
 //  LAPORAN KEUANGAN
 // ══════════════════════════════════════
 function renderLaporan() {
-  const bln = document.getElementById('lap-bulan').value;
-  const trx = bln ? S.transaksi.filter(t => t.waktu.startsWith(bln)) : S.transaksi;
-  const exp = bln ? S.expenses.filter(e => e.tgl.startsWith(bln)) : S.expenses;
-  const pend = trx.reduce((s, t) => s + t.total, 0);
-  const hpp = trx.reduce((s, t) => s + t.totalHPP, 0);
-  const expT = exp.reduce((s, e) => s + e.jumlah, 0);
-  const labaK = pend - hpp;
-  const labaB = labaK - expT;
-  const margin = pend > 0 ? (labaB / pend * 100) : 0;
+  const bln=document.getElementById('lap-bulan').value;
+  const trx=bln?S.transaksi.filter(t=>t.waktu.startsWith(bln)):S.transaksi;
+  const exp=bln?S.expenses.filter(e=>e.tgl.startsWith(bln)):S.expenses;
+  const pend=trx.reduce((s,t)=>s+t.total,0), hpp=trx.reduce((s,t)=>s+t.totalHPP,0), expT=exp.reduce((s,e)=>s+e.jumlah,0);
+  const labaK=pend-hpp, labaB=labaK-expT, margin=pend>0?(labaB/pend*100):0;
 
-  document.getElementById('lap-pendapatan').textContent = rp(pend);
-  document.getElementById('lap-pdptn-trx').textContent = trx.length + ' transaksi';
-  document.getElementById('lap-hpp').textContent = rp(hpp);
-  document.getElementById('lap-expense').textContent = rp(expT);
-  document.getElementById('lap-laba').textContent = rp(labaB);
-  document.getElementById('lap-margin-net').textContent = `Margin ${margin.toFixed(1)}%`;
+  document.getElementById('lap-pendapatan').textContent=rp(pend);
+  document.getElementById('lap-pdptn-trx').textContent=trx.length+' transaksi';
+  document.getElementById('lap-hpp').textContent=rp(hpp);
+  document.getElementById('lap-expense').textContent=rp(expT);
+  document.getElementById('lap-laba').textContent=rp(labaB);
+  document.getElementById('lap-margin-net').textContent=`Margin ${margin.toFixed(1)}%`;
 
-  document.getElementById('lap-laba-rugi').innerHTML = `
+  document.getElementById('lap-laba-rugi').innerHTML=`
     <div class="brow"><span class="bl">Pendapatan Penjualan</span><span class="bv text-green">${rp(pend)}</span></div>
-    <div class="brow"><span class="bl">(-) Harga Pokok Penjualan</span><span class="bv text-red">-${rp(hpp)}</span></div>
-    <div class="brow total-row"><span class="bl">= Laba Kotor</span><span class="bv ${labaK >= 0 ? 'text-green' : 'text-red'}">${rp(labaK)}</span></div>
+    <div class="brow"><span class="bl">(-) HPP</span><span class="bv text-red">-${rp(hpp)}</span></div>
+    <div class="brow total-row"><span class="bl">= Laba Kotor</span><span class="bv ${labaK>=0?'text-green':'text-red'}">${rp(labaK)}</span></div>
     <div class="divider"></div>
     <div class="brow"><span class="bl">(-) Biaya Operasional</span><span class="bv text-red">-${rp(expT)}</span></div>
     <div class="divider"></div>
-    <div class="brow total-row"><span class="bl">= LABA BERSIH</span><span class="bv ${labaB >= 0 ? 'text-green' : 'text-red'}">${rp(labaB)}</span></div>
-    <div class="brow"><span class="bl">Gross Margin</span><span class="bv">${pend > 0 ? (labaK / pend * 100).toFixed(1) + '%' : '0%'}</span></div>
+    <div class="brow total-row"><span class="bl">= LABA BERSIH</span><span class="bv ${labaB>=0?'text-green':'text-red'}">${rp(labaB)}</span></div>
+    <div class="brow"><span class="bl">Gross Margin</span><span class="bv">${pend>0?(labaK/pend*100).toFixed(1)+'%':'0%'}</span></div>
     <div class="brow"><span class="bl">Net Margin</span><span class="bv">${margin.toFixed(1)}%</span></div>`;
 
-  const mm = {};
-  trx.forEach(t => {
-    if (!mm[t.menuNama]) mm[t.menuNama] = { terjual: 0, pend: 0, hpp: 0 };
-    mm[t.menuNama].terjual += t.qty; mm[t.menuNama].pend += t.total; mm[t.menuNama].hpp += t.totalHPP;
-  });
-  const mb = document.getElementById('lap-menu-body');
-  const ent = Object.entries(mm).sort((a, b) => b[1].pend - a[1].pend);
-  if (!ent.length) mb.innerHTML = '<tr><td colspan="5" class="no-data">Belum ada data</td></tr>';
-  else mb.innerHTML = ent.map(([n, d]) => {
-    const k = pend > 0 ? (d.pend / pend * 100).toFixed(1) : 0;
-    return `<tr>
-      <td><strong>${n}</strong></td><td>${fmt(d.terjual)}</td>
-      <td class="text-green mono">${rp(d.pend)}</td><td class="text-red mono">${rp(d.hpp)}</td>
-      <td><span class="text-amber">${k}%</span><div class="progress-bar"><div class="progress-fill" style="width:${k}%;background:var(--accent)"></div></div></td>
-    </tr>`;
-  }).join('');
+  const mm={};
+  trx.forEach(t=>{if(!mm[t.menuNama])mm[t.menuNama]={terjual:0,pend:0,hpp:0};mm[t.menuNama].terjual+=t.qty;mm[t.menuNama].pend+=t.total;mm[t.menuNama].hpp+=t.totalHPP;});
+  const mb=document.getElementById('lap-menu-body');
+  const ent=Object.entries(mm).sort((a,b)=>b[1].pend-a[1].pend);
+  if (!ent.length) mb.innerHTML='<tr><td colspan="5" class="no-data">Belum ada data</td></tr>';
+  else mb.innerHTML=ent.map(([n,d])=>{const k=pend>0?(d.pend/pend*100).toFixed(1):0;return`<tr><td><strong>${n}</strong></td><td>${fmt(d.terjual)}</td><td class="text-green mono">${rp(d.pend)}</td><td class="text-red mono">${rp(d.hpp)}</td><td><span class="text-amber">${k}%</span><div class="progress-bar"><div class="progress-fill" style="width:${k}%;background:var(--accent)"></div></div></td></tr>`;}).join('');
 
-  const em = {};
-  exp.forEach(e => { em[e.kategori] = (em[e.kategori] || 0) + e.jumlah; });
-  const eEl = document.getElementById('lap-expense-breakdown');
-  if (!Object.keys(em).length) eEl.innerHTML = '<div class="no-data">Belum ada pengeluaran</div>';
-  else eEl.innerHTML = Object.entries(em).map(([k, v]) => `<div class="brow"><span class="bl">${k}</span><span class="bv text-red">${rp(v)}</span></div>`).join('') +
-    `<div class="divider"></div><div class="brow total-row"><span class="bl">Total</span><span class="bv text-red">${rp(expT)}</span></div>`;
+  const em={};
+  exp.forEach(e=>{em[e.kategori]=(em[e.kategori]||0)+e.jumlah;});
+  const eEl=document.getElementById('lap-expense-breakdown');
+  if (!Object.keys(em).length) eEl.innerHTML='<div class="no-data">Belum ada pengeluaran</div>';
+  else eEl.innerHTML=Object.entries(em).map(([k,v])=>`<div class="brow"><span class="bl">${k}</span><span class="bv text-red">${rp(v)}</span></div>`).join('')+`<div class="divider"></div><div class="brow total-row"><span class="bl">Total</span><span class="bv text-red">${rp(expT)}</span></div>`;
 
-  const hm = {};
-  trx.forEach(t => { const d = t.waktu.split('T')[0]; if (!hm[d]) hm[d] = { p: 0, h: 0, e: 0 }; hm[d].p += t.total; hm[d].h += t.totalHPP; });
-  exp.forEach(e => { if (!hm[e.tgl]) hm[e.tgl] = { p: 0, h: 0, e: 0 }; hm[e.tgl].e += e.jumlah; });
-  const hb = document.getElementById('lap-harian-body');
-  const he = Object.entries(hm).sort((a, b) => a[0] > b[0] ? 1 : -1);
-  if (!he.length) hb.innerHTML = '<tr><td colspan="7" class="no-data">Belum ada data</td></tr>';
-  else hb.innerHTML = he.map(([tgl, d]) => {
-    const lk = d.p - d.h, lb = lk - d.e, mg = d.p > 0 ? (lb / d.p * 100).toFixed(1) : 0;
-    return `<tr>
-      <td>${tgl}</td><td class="text-green mono">${rp(d.p)}</td><td class="text-red mono">${rp(d.h)}</td>
-      <td class="text-red mono">${rp(d.e)}</td>
-      <td class="${lk >= 0 ? 'text-green' : 'text-red'} mono">${rp(lk)}</td>
-      <td class="${lb >= 0 ? 'text-green' : 'text-red'} mono"><strong>${rp(lb)}</strong></td>
-      <td><span class="${lb >= 0 ? 'text-green' : 'text-red'}">${mg}%</span></td>
-    </tr>`;
-  }).join('');
+  const hm={};
+  trx.forEach(t=>{const d=t.waktu.split('T')[0];if(!hm[d])hm[d]={p:0,h:0,e:0};hm[d].p+=t.total;hm[d].h+=t.totalHPP;});
+  exp.forEach(e=>{if(!hm[e.tgl])hm[e.tgl]={p:0,h:0,e:0};hm[e.tgl].e+=e.jumlah;});
+  const hb=document.getElementById('lap-harian-body');
+  const he=Object.entries(hm).sort((a,b)=>a[0]>b[0]?1:-1);
+  if (!he.length) hb.innerHTML='<tr><td colspan="7" class="no-data">Belum ada data</td></tr>';
+  else hb.innerHTML=he.map(([tgl,d])=>{const lk=d.p-d.h,lb=lk-d.e,mg=d.p>0?(lb/d.p*100).toFixed(1):0;return`<tr><td>${tgl}</td><td class="text-green mono">${rp(d.p)}</td><td class="text-red mono">${rp(d.h)}</td><td class="text-red mono">${rp(d.e)}</td><td class="${lk>=0?'text-green':'text-red'} mono">${rp(lk)}</td><td class="${lb>=0?'text-green':'text-red'} mono"><strong>${rp(lb)}</strong></td><td><span class="${lb>=0?'text-green':'text-red'}">${mg}%</span></td></tr>`;}).join('');
   renderLapChart(hm);
 }
 
 function renderLapChart(hm) {
-  const el = document.getElementById('lap-chart');
-  const ent = Object.entries(hm).sort((a, b) => a[0] > b[0] ? 1 : -1).slice(-10);
-  if (!ent.length) { el.innerHTML = '<div class="no-data" style="width:100%">Belum ada data</div>'; return; }
-  const maxV = Math.max(...ent.map(([, d]) => d.p), 1);
-  el.innerHTML = ent.map(([tgl, d]) => {
-    const lb = d.p - d.h - d.e;
-    const day = tgl.split('-')[2];
-    return `<div class="chart-col">
-      <div class="chart-ylabel">${fmt(d.p / 1000)}k</div>
-      <div style="display:flex;gap:2px;align-items:flex-end;height:130px;width:100%">
-        <div class="chart-bar-el" style="height:${(d.p / maxV * 100).toFixed(0)}%;background:var(--accent);flex:1"></div>
-        <div class="chart-bar-el" style="height:${((d.h + d.e) / maxV * 100).toFixed(0)}%;background:var(--error);flex:1"></div>
-        <div class="chart-bar-el" style="height:${Math.max(0, lb / maxV * 100).toFixed(0)}%;background:var(--success);flex:1"></div>
-      </div>
-      <div class="chart-xlabel">${day}</div>
-    </div>`;
-  }).join('');
+  const el=document.getElementById('lap-chart');
+  const ent=Object.entries(hm).sort((a,b)=>a[0]>b[0]?1:-1).slice(-10);
+  if (!ent.length) { el.innerHTML='<div class="no-data" style="width:100%">Belum ada data</div>'; return; }
+  const maxV=Math.max(...ent.map(([,d])=>d.p),1);
+  el.innerHTML=ent.map(([tgl,d])=>{const lb=d.p-d.h-d.e;const day=tgl.split('-')[2];return`<div class="chart-col"><div class="chart-ylabel">${fmt(d.p/1000)}k</div><div style="display:flex;gap:2px;align-items:flex-end;height:130px;width:100%"><div class="chart-bar-el" style="height:${(d.p/maxV*100).toFixed(0)}%;background:var(--accent);flex:1"></div><div class="chart-bar-el" style="height:${((d.h+d.e)/maxV*100).toFixed(0)}%;background:var(--error);flex:1"></div><div class="chart-bar-el" style="height:${Math.max(0,lb/maxV*100).toFixed(0)}%;background:var(--success);flex:1"></div></div><div class="chart-xlabel">${day}</div></div>`;}).join('');
 }
 
 function exportLaporan() {
-  const bln = document.getElementById('lap-bulan').value || 'semua';
-  const trx = bln !== 'semua' ? S.transaksi.filter(t => t.waktu.startsWith(bln)) : S.transaksi;
-  const exp = bln !== 'semua' ? S.expenses.filter(e => e.tgl.startsWith(bln)) : S.expenses;
-  const p = trx.reduce((s, t) => s + t.total, 0), h = trx.reduce((s, t) => s + t.totalHPP, 0), e = exp.reduce((s, x) => s + x.jumlah, 0);
-  const csv = ['LAPORAN KEUANGAN AMELIA UMKM', `Periode: ${bln}`, '',
-    'RINGKASAN', `Total Pendapatan,${p}`, `Total HPP,${h}`, `Total Pengeluaran,${e}`, `Laba Bersih,${p - h - e}`, '',
-    'DETAIL TRANSAKSI', 'Waktu,Menu,Qty,Harga,Total,HPP,Laba',
-    ...trx.map(t => `${t.waktu},${t.menuNama},${t.qty},${t.harga},${t.total},${t.totalHPP},${t.laba}`), '',
-    'DETAIL PENGELUARAN', 'Tanggal,Kategori,Keterangan,Jumlah',
-    ...exp.map(e => `${e.tgl},${e.kategori},${e.keterangan || ''},${e.jumlah}`)
-  ].join('\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a'); a.href = url; a.download = `amelia-laporan-${bln}.csv`; a.click();
+  const bln=document.getElementById('lap-bulan').value||'semua';
+  const trx=bln!=='semua'?S.transaksi.filter(t=>t.waktu.startsWith(bln)):S.transaksi;
+  const exp=bln!=='semua'?S.expenses.filter(e=>e.tgl.startsWith(bln)):S.expenses;
+  const p=trx.reduce((s,t)=>s+t.total,0),h=trx.reduce((s,t)=>s+t.totalHPP,0),e=exp.reduce((s,x)=>s+x.jumlah,0);
+  const csv=['LAPORAN KEUANGAN AMELIA UMKM',`Periode: ${bln}`,'','RINGKASAN',`Total Pendapatan,${p}`,`Total HPP,${h}`,`Total Pengeluaran,${e}`,`Laba Bersih,${p-h-e}`,'','DETAIL TRANSAKSI','Waktu,Menu,Qty,Harga,Total,HPP,Laba',...trx.map(t=>`${t.waktu},${t.menuNama},${t.qty},${t.harga},${t.total},${t.totalHPP},${t.laba}`),'','DETAIL PENGELUARAN','Tanggal,Kategori,Keterangan,Jumlah',...exp.map(e=>`${e.tgl},${e.kategori},${e.keterangan||''},${e.jumlah}`)].join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`amelia-laporan-${bln}.csv`;a.click();
   showToast('Laporan berhasil diexport!');
 }
 
@@ -1993,690 +1906,476 @@ function exportLaporan() {
 //  TARGET & PLANNER
 // ══════════════════════════════════════
 function simpanTarget() {
-  S.target = {
-    omzet: parseFloat(document.getElementById('target-omzet').value) || 0,
-    porsi: parseFloat(document.getElementById('target-porsi').value) || 0,
-    labaBulan: parseFloat(document.getElementById('target-laba-bulan').value) || 0,
-    storeName: document.getElementById('store-name').value || 'GeprekPro',
-    rekening: S.target.rekening || { bank: '', account: '', owner: '' }
-  };
-  save(); renderTarget();
-  showToast('Target berhasil disimpan!');
+  S.target={omzet:parseFloat(document.getElementById('target-omzet').value)||0,porsi:parseFloat(document.getElementById('target-porsi').value)||0,labaBulan:parseFloat(document.getElementById('target-laba-bulan').value)||0,storeName:document.getElementById('store-name').value||'GeprekPro',rekening:S.target.rekening||{bank:'',account:'',owner:''}};
+  save(); renderTarget(); showToast('Target berhasil disimpan!');
 }
-
 function simpanRekening() {
-  S.target.rekening = {
-    bank: document.getElementById('bank-name').value || '',
-    account: document.getElementById('bank-account').value || '',
-    owner: document.getElementById('bank-owner').value || ''
-  };
+  S.target.rekening={bank:document.getElementById('bank-name').value||'',account:document.getElementById('bank-account').value||'',owner:document.getElementById('bank-owner').value||''};
   save(); showToast('Rekening berhasil disimpan!');
 }
-
 function renderTarget() {
-  const t = S.target;
-  if (t.omzet) document.getElementById('target-omzet').value = t.omzet;
-  if (t.porsi) document.getElementById('target-porsi').value = t.porsi;
-  if (t.labaBulan) document.getElementById('target-laba-bulan').value = t.labaBulan;
-  if (t.storeName) document.getElementById('store-name').value = t.storeName;
-  if (t.rekening) {
-    document.getElementById('bank-name').value = t.rekening.bank || '';
-    document.getElementById('bank-account').value = t.rekening.account || '';
-    document.getElementById('bank-owner').value = t.rekening.owner || '';
+  const t=S.target;
+  if(t.omzet)document.getElementById('target-omzet').value=t.omzet;
+  if(t.porsi)document.getElementById('target-porsi').value=t.porsi;
+  if(t.labaBulan)document.getElementById('target-laba-bulan').value=t.labaBulan;
+  if(t.storeName)document.getElementById('store-name').value=t.storeName;
+  if(t.rekening){document.getElementById('bank-name').value=t.rekening.bank||'';document.getElementById('bank-account').value=t.rekening.account||'';document.getElementById('bank-owner').value=t.rekening.owner||'';}
+  const tod=today();
+  const todTrx=S.transaksi.filter(x=>x.waktu.startsWith(tod));
+  const omzetH=todTrx.reduce((s,x)=>s+x.total,0);
+  const porsiH=todTrx.reduce((s,x)=>s+x.qty,0);
+  const pEl=document.getElementById('target-progress');
+  if (!t.omzet) {pEl.innerHTML='<div class="no-data"><div class="nd-icon">🎯</div>Set target terlebih dahulu</div>';}
+  else {
+    const pct=Math.min(100,(omzetH/t.omzet*100)).toFixed(0);
+    const sisa=Math.max(0,t.omzet-omzetH);
+    pEl.innerHTML=`<div class="brow"><span class="bl">Omzet Hari Ini</span><span class="bv text-amber">${rp(omzetH)}</span></div><div class="brow"><span class="bl">Target Omzet</span><span class="bv">${rp(t.omzet)}</span></div><div class="brow"><span class="bl">Sisa Target</span><span class="bv ${sisa>0?'text-red':'text-green'}">${rp(sisa)}</span></div>${t.porsi?`<div class="brow"><span class="bl">Porsi Terjual</span><span class="bv">${porsiH} / ${t.porsi} (${Math.min(100,(porsiH/t.porsi*100)).toFixed(0)}%)</span></div>`:''}<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-tertiary);margin-bottom:5px"><span>Progress Omzet</span><span>${pct}%</span></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--primary),var(--accent))"></div></div></div>`;
   }
-  const tod = today();
-  const todTrx = S.transaksi.filter(x => x.waktu.startsWith(tod));
-  const omzetH = todTrx.reduce((s, x) => s + x.total, 0);
-  const porsiH = todTrx.reduce((s, x) => s + x.qty, 0);
-  const pEl = document.getElementById('target-progress');
-  if (!t.omzet) {
-    pEl.innerHTML = '<div class="no-data"><div class="nd-icon">🎯</div>Set target terlebih dahulu</div>';
-  } else {
-    const pctOmzet = Math.min(100, (omzetH / t.omzet * 100)).toFixed(0);
-    const sisaOmzet = Math.max(0, t.omzet - omzetH);
-    pEl.innerHTML = `
-      <div class="brow"><span class="bl">Omzet Hari Ini</span><span class="bv text-amber">${rp(omzetH)}</span></div>
-      <div class="brow"><span class="bl">Target Omzet</span><span class="bv">${rp(t.omzet)}</span></div>
-      <div class="brow"><span class="bl">Sisa Target</span><span class="bv ${sisaOmzet > 0 ? 'text-red' : 'text-green'}">${rp(sisaOmzet)}</span></div>
-      ${t.porsi ? `<div class="brow"><span class="bl">Porsi Terjual</span><span class="bv">${porsiH} / ${t.porsi} (${Math.min(100, (porsiH / t.porsi * 100)).toFixed(0)}%)</span></div>` : ''}
-      <div style="margin-top:8px">
-        <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-tertiary);margin-bottom:5px"><span>Progress Omzet</span><span>${pctOmzet}%</span></div>
-        <div class="progress-bar"><div class="progress-fill" style="width:${pctOmzet}%;background:linear-gradient(90deg,var(--primary),var(--accent))"></div></div>
-      </div>`;
+  const chartEl=document.getElementById('target-chart');
+  const days=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d.toISOString().split('T')[0]);}
+  const maxV=Math.max(...days.map(d=>S.transaksi.filter(x=>x.waktu.startsWith(d)).reduce((s,x)=>s+x.total,0)),t.omzet||1,1);
+  chartEl.innerHTML=days.map(d=>{const omz=S.transaksi.filter(x=>x.waktu.startsWith(d)).reduce((s,x)=>s+x.total,0);const day=new Date(d+'T00:00:00').toLocaleDateString('id-ID',{weekday:'short'});return`<div class="chart-col"><div style="display:flex;gap:3px;align-items:flex-end;height:110px;width:100%;position:relative">${t.omzet?`<div style="position:absolute;bottom:${(t.omzet/maxV*100).toFixed(0)}%;left:0;right:0;height:1px;border-top:1px dashed rgba(249,115,22,0.5)"></div>`:''}<div class="chart-bar-el" style="height:${Math.max(2,omz/maxV*100).toFixed(0)}%;background:${omz>=(t.omzet||0)?'var(--success)':'var(--accent)'};flex:1"></div></div><div class="chart-xlabel">${day}</div></div>`;}).join('');
+
+  const strEl=document.getElementById('target-strategi');
+  if (!S.transaksi.length||!t.omzet) {strEl.innerHTML='<div class="no-data"><div class="nd-icon">🧠</div>Butuh data transaksi & target</div>';}
+  else {
+    const tips=[];
+    const avgD=S.transaksi.slice(-70).reduce((s,x)=>s+x.total,0)/7;
+    if(t.omzet>avgD)tips.push(`📣 Perlu tambah ${rp(t.omzet-avgD)}/hari. Coba promosi atau tambah jam buka.`);
+    if(S.menu.length<3)tips.push('🍽️ Tambah variasi menu untuk menarik lebih banyak pelanggan.');
+    const lowM=S.menu.filter(m=>m.margin<30);
+    if(lowM.length)tips.push(`💹 ${lowM.length} menu margin rendah — pertimbangkan naikan harga.`);
+    const lowS=S.stok.filter(s=>s.qty<=s.minStok);
+    if(lowS.length)tips.push(`📦 ${lowS.length} bahan hampir habis — segera restock!`);
+    if(!tips.length)tips.push('🎉 Bisnis berjalan bagus! Pertahankan konsistensi dan kualitas.');
+    strEl.innerHTML=tips.map(t=>`<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed rgba(248,166,35,0.08);font-size:0.82rem;line-height:1.4">${t}</div>`).join('');
   }
-  const chartEl = document.getElementById('target-chart');
-  const days = [];
-  for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d.toISOString().split('T')[0]); }
-  const maxV = Math.max(...days.map(d => S.transaksi.filter(x => x.waktu.startsWith(d)).reduce((s, x) => s + x.total, 0)), t.omzet || 1, 1);
-  chartEl.innerHTML = days.map(d => {
-    const omz = S.transaksi.filter(x => x.waktu.startsWith(d)).reduce((s, x) => s + x.total, 0);
-    const day = new Date(d + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short' });
-    return `<div class="chart-col">
-      <div style="display:flex;gap:3px;align-items:flex-end;height:110px;width:100%;position:relative">
-        ${t.omzet ? `<div style="position:absolute;bottom:${(t.omzet / maxV * 100).toFixed(0)}%;left:0;right:0;height:1px;border-top:1px dashed rgba(249,115,22,0.5)"></div>` : ''}
-        <div class="chart-bar-el" style="height:${Math.max(2, omz / maxV * 100).toFixed(0)}%;background:${omz >= (t.omzet || 0) ? 'var(--success)' : 'var(--accent)'};flex:1"></div>
-      </div>
-      <div class="chart-xlabel">${day}</div>
-    </div>`;
-  }).join('');
-  const strEl = document.getElementById('target-strategi');
-  if (!S.transaksi.length || !t.omzet) {
-    strEl.innerHTML = '<div class="no-data"><div class="nd-icon">🧠</div>Butuh data transaksi & target</div>';
-  } else {
-    const tips = [];
-    const avgD = S.transaksi.slice(-70).reduce((s, x) => s + x.total, 0) / 7;
-    if (t.omzet > avgD) tips.push(`📣 Perlu tambah ${rp(t.omzet - avgD)}/hari. Coba promosi atau tambah jam buka.`);
-    if (S.menu.length < 3) tips.push('🍽️ Tambah variasi menu untuk menarik lebih banyak pelanggan.');
-    const lowM = S.menu.filter(m => m.margin < 30);
-    if (lowM.length) tips.push(`💹 ${lowM.length} menu margin rendah — pertimbangkan naikan harga.`);
-    const lowS = S.stok.filter(s => s.qty <= s.minStok);
-    if (lowS.length) tips.push(`📦 ${lowS.length} bahan hampir habis — segera restock!`);
-    if (!tips.length) tips.push('🎉 Bisnis berjalan bagus! Pertahankan konsistensi dan kualitas.');
-    strEl.innerHTML = tips.map(t => `<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed rgba(248,166,35,0.08);font-size:0.82rem;line-height:1.4">${t}</div>`).join('');
-  }
-  const prEl = document.getElementById('target-proyeksi');
-  if (!S.transaksi.length) {
-    prEl.innerHTML = '<div class="no-data"><div class="nd-icon">📈</div>Butuh data transaksi</div>';
-  } else {
-    const tod2 = today().slice(0, 7);
-    const thisMo = S.transaksi.filter(x => x.waktu.startsWith(tod2));
-    const pendBln = thisMo.reduce((s, x) => s + x.total, 0);
-    const hppBln = thisMo.reduce((s, x) => s + x.totalHPP, 0);
-    const expBln = S.expenses.filter(e => e.tgl.startsWith(tod2)).reduce((s, e) => s + e.jumlah, 0);
-    const labaBln = pendBln - hppBln - expBln;
-    const dayOfMonth = new Date().getDate();
-    const daysInMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
-    const proyPend = dayOfMonth > 0 ? pendBln / dayOfMonth * daysInMonth : 0;
-    const proyLaba = dayOfMonth > 0 ? labaBln / dayOfMonth * daysInMonth : 0;
-    prEl.innerHTML = `
-      <div class="brow"><span class="bl">Pend. Bln Ini (real)</span><span class="bv text-amber">${rp(pendBln)}</span></div>
-      <div class="brow"><span class="bl">Proyeksi Akhir Bulan</span><span class="bv text-green">${rp(proyPend)}</span></div>
-      <div class="brow"><span class="bl">Laba Bln Ini (real)</span><span class="bv">${rp(labaBln)}</span></div>
-      <div class="brow"><span class="bl">Proyeksi Laba</span><span class="bv ${proyLaba >= 0 ? 'text-green' : 'text-red'}">${rp(proyLaba)}</span></div>
-      ${t.labaBulan ? `<div class="brow"><span class="bl">Gap vs Target</span><span class="bv ${proyLaba >= t.labaBulan ? 'text-green' : 'text-red'}">${rp(proyLaba - t.labaBulan)}</span></div>` : ''}
-      <div style="font-size:0.68rem;color:var(--text-tertiary);margin-top:8px">*Proyeksi dari rata-rata harian bulan ini</div>`;
+
+  const prEl=document.getElementById('target-proyeksi');
+  if (!S.transaksi.length) {prEl.innerHTML='<div class="no-data"><div class="nd-icon">📈</div>Butuh data transaksi</div>';}
+  else {
+    const tod2=today().slice(0,7);
+    const thisMo=S.transaksi.filter(x=>x.waktu.startsWith(tod2));
+    const pendBln=thisMo.reduce((s,x)=>s+x.total,0), hppBln=thisMo.reduce((s,x)=>s+x.totalHPP,0);
+    const expBln=S.expenses.filter(e=>e.tgl.startsWith(tod2)).reduce((s,e)=>s+e.jumlah,0);
+    const labaBln=pendBln-hppBln-expBln;
+    const dom=new Date().getDate(), dim=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
+    const proyPend=dom>0?pendBln/dom*dim:0, proyLaba=dom>0?labaBln/dom*dim:0;
+    prEl.innerHTML=`<div class="brow"><span class="bl">Pend. Bln Ini</span><span class="bv text-amber">${rp(pendBln)}</span></div><div class="brow"><span class="bl">Proyeksi Akhir Bulan</span><span class="bv text-green">${rp(proyPend)}</span></div><div class="brow"><span class="bl">Laba Bln Ini</span><span class="bv">${rp(labaBln)}</span></div><div class="brow"><span class="bl">Proyeksi Laba</span><span class="bv ${proyLaba>=0?'text-green':'text-red'}">${rp(proyLaba)}</span></div>${t.labaBulan?`<div class="brow"><span class="bl">Gap vs Target</span><span class="bv ${proyLaba>=t.labaBulan?'text-green':'text-red'}">${rp(proyLaba-t.labaBulan)}</span></div>`:''}<div style="font-size:0.68rem;color:var(--text-tertiary);margin-top:8px">*Proyeksi dari rata-rata harian bulan ini</div>`;
   }
   renderDashTargetRing();
 }
 
 function renderDashTargetRing() {
-  const t = S.target;
-  const tod = today();
-  const omzetH = S.transaksi.filter(x => x.waktu.startsWith(tod)).reduce((s, x) => s + x.total, 0);
-  const el = document.getElementById('dash-target-ring');
-  if (!el) return;
-  if (!t.omzet) { el.innerHTML = '<div class="no-data"><div class="nd-icon">🎯</div>Set target di menu Target & Planner</div>'; return; }
-  const pct = Math.min(100, (omzetH / t.omzet * 100)).toFixed(0);
-  const r = 44; const circ = 2 * Math.PI * r;
-  el.innerHTML = `
-    <div style="display:flex;align-items:center;gap:16px">
-      <div style="position:relative;width:100px;height:100px;flex-shrink:0">
-        <svg width="100" height="100" viewBox="0 0 100 100" style="transform:rotate(-90deg)">
-          <defs><linearGradient id="dg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#0F7B8A"/><stop offset="100%" stop-color="#F97316"/></linearGradient></defs>
-          <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--bg-tertiary)" stroke-width="9"/>
-          <circle cx="50" cy="50" r="${r}" fill="none" stroke="url(#dg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - pct / 100)}" style="transition:stroke-dashoffset 1s"/>
-        </svg>
-        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
-          <div style="font-family:'Playfair Display';font-size:1.4rem;font-weight:900;color:var(--primary);line-height:1">${pct}%</div>
-          <div style="font-size:0.6rem;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.08em">target</div>
-        </div>
-      </div>
-      <div style="flex:1">
-        <div class="brow"><span class="bl">Omzet</span><span class="bv text-amber">${rp(omzetH)}</span></div>
-        <div class="brow"><span class="bl">Target</span><span class="bv">${rp(t.omzet)}</span></div>
-        <div class="brow"><span class="bl">Sisa</span><span class="bv ${omzetH >= t.omzet ? 'text-green' : 'text-red'}">${rp(Math.max(0, t.omzet - omzetH))}</span></div>
-      </div>
-    </div>`;
+  const t=S.target;
+  const tod=today();
+  const omzetH=S.transaksi.filter(x=>x.waktu.startsWith(tod)).reduce((s,x)=>s+x.total,0);
+  const el=document.getElementById('dash-target-ring'); if (!el) return;
+  if (!t.omzet) {el.innerHTML='<div class="no-data"><div class="nd-icon">🎯</div>Set target di menu Target & Planner</div>';return;}
+  const pct=Math.min(100,(omzetH/t.omzet*100)).toFixed(0);
+  const r=44, circ=2*Math.PI*r;
+  el.innerHTML=`<div style="display:flex;align-items:center;gap:16px"><div style="position:relative;width:100px;height:100px;flex-shrink:0"><svg width="100" height="100" viewBox="0 0 100 100" style="transform:rotate(-90deg)"><defs><linearGradient id="dg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#0F7B8A"/><stop offset="100%" stop-color="#F97316"/></linearGradient></defs><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--bg-tertiary)" stroke-width="9"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="url(#dg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${circ*(1-pct/100)}" style="transition:stroke-dashoffset 1s"/></svg><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-family:'Playfair Display';font-size:1.4rem;font-weight:900;color:var(--primary);line-height:1">${pct}%</div><div style="font-size:0.6rem;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.08em">target</div></div></div><div style="flex:1"><div class="brow"><span class="bl">Omzet</span><span class="bv text-amber">${rp(omzetH)}</span></div><div class="brow"><span class="bl">Target</span><span class="bv">${rp(t.omzet)}</span></div><div class="brow"><span class="bl">Sisa</span><span class="bv ${omzetH>=t.omzet?'text-green':'text-red'}">${rp(Math.max(0,t.omzet-omzetH))}</span></div></div></div>`;
 }
 
 // ══════════════════════════════════════
-//  DANA ASET — DENGAN AUTO-HPP
+//  DANA ASET — WITH INLINE EDIT
 // ══════════════════════════════════════
+let editingAsetId = null;
+
 function previewAset() {
-  const harga = parseFloat(document.getElementById('ast-harga').value) || 0;
-  const umur = parseFloat(document.getElementById('ast-umur').value) || 0;
-  const porsiTarget = parseFloat(document.getElementById('ast-porsi-target').value) || 50;
-  const el = document.getElementById('ast-preview');
-  if (harga && umur) {
-    const susut = harga / umur;
-    const perPorsi = susut / (porsiTarget * 25);
-    el.innerHTML = `Penyusutan: <strong>${rp(susut)}</strong>/bulan<br>→ Beban per porsi: <strong>${rp(perPorsi)}</strong> (basis ${porsiTarget} porsi/hari × 25 hari)`;
-  } else {
-    el.textContent = 'Masukkan data untuk lihat penyusutan/bulan';
-  }
+  const harga=parseFloat(document.getElementById('ast-harga').value)||0;
+  const umur=parseFloat(document.getElementById('ast-umur').value)||0;
+  const porsiTarget=parseFloat(document.getElementById('ast-porsi-target').value)||50;
+  const el=document.getElementById('ast-preview');
+  if (harga&&umur) { const susut=harga/umur; const perPorsi=susut/(porsiTarget*25); el.innerHTML=`Penyusutan: <strong>${rp(susut)}</strong>/bulan<br>→ Beban per porsi: <strong>${rp(perPorsi)}</strong>`; }
+  else el.textContent='Masukkan data untuk lihat penyusutan/bulan';
 }
 
 function tambahAset() {
-  const nama = document.getElementById('ast-nama').value.trim();
-  const harga = parseFloat(document.getElementById('ast-harga').value);
-  const umur = parseFloat(document.getElementById('ast-umur').value);
-  const porsiTarget = parseFloat(document.getElementById('ast-porsi-target').value) || 50;
-  if (!nama || !harga || !umur || umur <= 0) { showToast('Data aset belum lengkap!', 'error'); return; }
-  const susutPerBulan = harga / umur;
-  S.aset.push({ id: Date.now(), nama, harga, umur, susut: susutPerBulan, porsiTarget, tglBeli: today() });
+  const nama=document.getElementById('ast-nama').value.trim();
+  const harga=parseFloat(document.getElementById('ast-harga').value);
+  const umur=parseFloat(document.getElementById('ast-umur').value);
+  const porsiTarget=parseFloat(document.getElementById('ast-porsi-target').value)||50;
+  if (!nama||!harga||!umur||umur<=0) { showToast('Data aset belum lengkap!','error'); return; }
+  S.aset.push({ id:Date.now(), nama, harga, umur, susut:harga/umur, porsiTarget, tglBeli:today() });
   save(); renderAset();
-  document.getElementById('ast-nama').value = '';
-  document.getElementById('ast-harga').value = '';
-  document.getElementById('ast-umur').value = '';
-  document.getElementById('ast-preview').textContent = 'Masukkan data untuk lihat penyusutan/bulan';
-  showToast(`Aset "${nama}" ditambahkan! Susut ${rp(susutPerBulan)}/bulan`);
-  addActivity(`💰 Aset baru: ${nama} — ${rp(susutPerBulan)}/bulan`);
+  document.getElementById('ast-nama').value=''; document.getElementById('ast-harga').value=''; document.getElementById('ast-umur').value='';
+  document.getElementById('ast-preview').textContent='Masukkan data untuk lihat penyusutan/bulan';
+  showToast(`Aset "${nama}" ditambahkan!`);
+  addActivity(`💰 Aset baru: ${nama}`);
+}
+
+function startEditAset(id) { editingAsetId=id; renderAset(); }
+function cancelEditAset() { editingAsetId=null; renderAset(); }
+function saveEditAset(id) {
+  const a=S.aset.find(x=>x.id===id); if (!a) return;
+  const newNama=document.getElementById(`edit-aset-nama-${id}`).value.trim();
+  const newHarga=parseFloat(document.getElementById(`edit-aset-harga-${id}`).value)||a.harga;
+  const newUmur=parseFloat(document.getElementById(`edit-aset-umur-${id}`).value)||a.umur;
+  const newPorsi=parseFloat(document.getElementById(`edit-aset-porsi-${id}`).value)||a.porsiTarget;
+  if (!newNama) { showToast('Nama tidak boleh kosong!','error'); return; }
+  a.nama=newNama; a.harga=newHarga; a.umur=newUmur; a.susut=newHarga/newUmur; a.porsiTarget=newPorsi;
+  editingAsetId=null; save(); renderAset();
+  showToast(`Aset "${newNama}" diupdate!`);
 }
 
 function renderAset() {
-  const tb = document.getElementById('aset-table-body');
-  const totalCountEl = document.getElementById('aset-total-count');
-  const totalMonthlyEl = document.getElementById('aset-total-monthly');
-  const accumulatedEl = document.getElementById('aset-accumulated');
-  const perPorsiDisplayEl = document.getElementById('aset-per-porsi-display');
-  const porsiRefEl = document.getElementById('aset-porsi-ref');
+  const tb=document.getElementById('aset-table-body');
+  const totalCountEl=document.getElementById('aset-total-count');
+  const totalMonthlyEl=document.getElementById('aset-total-monthly');
+  const accumulatedEl=document.getElementById('aset-accumulated');
+  const perPorsiDisplayEl=document.getElementById('aset-per-porsi-display');
+  const porsiRefEl=document.getElementById('aset-porsi-ref');
 
-  if (!S.aset || !S.aset.length) {
-    if (tb) tb.innerHTML = '<tr><td colspan="7" class="no-data">Belum ada aset — tambahkan di form atas</td></tr>';
-    if (totalCountEl) totalCountEl.textContent = '0 item';
-    if (totalMonthlyEl) totalMonthlyEl.textContent = 'Rp 0';
-    if (accumulatedEl) accumulatedEl.textContent = rp(S.danaPenyusutan || 0);
-    if (perPorsiDisplayEl) perPorsiDisplayEl.textContent = 'Rp 0 / porsi';
+  if (!S.aset||!S.aset.length) {
+    if(tb)tb.innerHTML='<tr><td colspan="7" class="no-data">Belum ada aset</td></tr>';
+    if(totalCountEl)totalCountEl.textContent='0 item';
+    if(totalMonthlyEl)totalMonthlyEl.textContent='Rp 0';
+    if(accumulatedEl)accumulatedEl.textContent=rp(S.danaPenyusutan||0);
+    if(perPorsiDisplayEl)perPorsiDisplayEl.textContent='Rp 0 / porsi';
     return;
   }
+  const totalSusut=S.aset.reduce((s,a)=>s+(a.susut||0),0);
+  const avgPorsiTarget=S.aset.reduce((s,a)=>s+(a.porsiTarget||50),0)/S.aset.length;
+  const totalPerPorsi=totalSusut/(avgPorsiTarget*25);
 
-  const totalSusut = S.aset.reduce((s, a) => s + (a.susut || 0), 0);
-  const avgPorsiTarget = S.aset.reduce((s, a) => s + (a.porsiTarget || 50), 0) / S.aset.length;
-  const totalPerPorsi = totalSusut / (avgPorsiTarget * 25);
-
-  if (tb) tb.innerHTML = S.aset.map(a => {
-    const perPorsi = a.susut / ((a.porsiTarget || 50) * 25);
+  if(tb) tb.innerHTML=S.aset.map(a=>{
+    const perPorsi=a.susut/((a.porsiTarget||50)*25);
+    if (editingAsetId===a.id) {
+      return `<tr class="editing-row">
+        <td><input id="edit-aset-nama-${a.id}" class="inline-edit-input" value="${a.nama}"></td>
+        <td><input id="edit-aset-harga-${a.id}" type="number" class="inline-edit-input" value="${a.harga}"></td>
+        <td><input id="edit-aset-umur-${a.id}" type="number" class="inline-edit-input" value="${a.umur}"></td>
+        <td class="text-amber">${rp(a.susut)}</td>
+        <td><input id="edit-aset-porsi-${a.id}" type="number" class="inline-edit-input" value="${a.porsiTarget||50}" style="width:70px"></td>
+        <td>${a.tglBeli||'-'}</td>
+        <td><div class="edit-actions"><button class="btn btn-primary btn-sm" onclick="saveEditAset(${a.id})">✓</button><button class="btn btn-secondary btn-sm" onclick="cancelEditAset()">✕</button></div></td>
+      </tr>`;
+    }
     return `<tr>
       <td><strong>${a.nama}</strong></td>
       <td class="mono">${rp(a.harga)}</td>
-      <td>${a.umur} bulan</td>
+      <td>${a.umur} bln</td>
       <td class="text-amber mono"><strong>${rp(a.susut)}</strong></td>
       <td class="mono" style="color:var(--primary)">${rp(perPorsi)}</td>
-      <td style="font-size:0.78rem;color:var(--text-tertiary)">${a.tglBeli || '-'}</td>
-      <td><button class="btn btn-danger btn-sm" onclick="hapusAset(${a.id})">🗑 Hapus</button></td>
+      <td style="font-size:0.78rem;color:var(--text-tertiary)">${a.tglBeli||'-'}</td>
+      <td><div class="flex gap-2"><button class="btn btn-warning btn-sm" onclick="startEditAset(${a.id})">✏️</button><button class="btn btn-danger btn-sm" onclick="hapusAset(${a.id})">🗑</button></div></td>
     </tr>`;
   }).join('');
 
-  if (totalCountEl) totalCountEl.textContent = S.aset.length + ' item';
-  if (totalMonthlyEl) totalMonthlyEl.textContent = rp(totalSusut);
-  if (accumulatedEl) accumulatedEl.textContent = rp(S.danaPenyusutan || 0);
-  if (perPorsiDisplayEl) perPorsiDisplayEl.textContent = rp(totalPerPorsi) + ' / porsi';
-  if (porsiRefEl) porsiRefEl.textContent = Math.round(avgPorsiTarget);
+  if(totalCountEl)totalCountEl.textContent=S.aset.length+' item';
+  if(totalMonthlyEl)totalMonthlyEl.textContent=rp(totalSusut);
+  if(accumulatedEl)accumulatedEl.textContent=rp(S.danaPenyusutan||0);
+  if(perPorsiDisplayEl)perPorsiDisplayEl.textContent=rp(totalPerPorsi)+' / porsi';
+  if(porsiRefEl)porsiRefEl.textContent=Math.round(avgPorsiTarget);
 }
 
 function hapusAset(id) {
   if (!confirm('Hapus aset ini?')) return;
-  S.aset = S.aset.filter(a => a.id !== id);
-  save(); renderAset();
-  showToast('Aset dihapus');
+  S.aset=S.aset.filter(a=>a.id!==id); save(); renderAset(); showToast('Aset dihapus');
 }
 
 function resetDanaPenyusutan() {
   if (!confirm('Yakin reset dana penyusutan ke Rp 0?')) return;
-  S.danaPenyusutan = 0;
-  save(); renderAset(); renderDashboard();
-  showToast('Dana penyusutan berhasil direset.');
+  S.danaPenyusutan=0; save(); renderAset(); renderDashboard(); showToast('Dana penyusutan direset.');
 }
 
 // ══════════════════════════════════════
-//  SUPPLIER
+//  SUPPLIER — WITH INLINE EDIT
 // ══════════════════════════════════════
+let editingSupId = null;
+
 function tambahSupplier() {
-  const nama = document.getElementById('sup-nama').value.trim();
-  const kontak = document.getElementById('sup-kontak').value.trim();
-  const hutang = parseFloat(document.getElementById('sup-hutang').value) || 0;
-  const catatan = document.getElementById('sup-catatan').value.trim();
-  if (!nama) { showToast('Isi nama supplier!', 'error'); return; }
-  S.supplier.push({ id: Date.now(), nama, kontak, hutang, catatan, tglTerakhir: today() });
+  const nama=document.getElementById('sup-nama').value.trim();
+  const kontak=document.getElementById('sup-kontak').value.trim();
+  const hutang=parseFloat(document.getElementById('sup-hutang').value)||0;
+  const catatan=document.getElementById('sup-catatan').value.trim();
+  if (!nama) { showToast('Isi nama supplier!','error'); return; }
+  S.supplier.push({ id:Date.now(), nama, kontak, hutang, catatan, tglTerakhir:today() });
   save(); renderSupplier();
-  document.getElementById('sup-nama').value = '';
-  document.getElementById('sup-kontak').value = '';
-  document.getElementById('sup-hutang').value = '';
-  document.getElementById('sup-catatan').value = '';
+  document.getElementById('sup-nama').value=''; document.getElementById('sup-kontak').value=''; document.getElementById('sup-hutang').value=''; document.getElementById('sup-catatan').value='';
   showToast(`Supplier "${nama}" ditambahkan`);
-  addActivity(`🏭 Supplier baru: ${nama} — hutang ${rp(hutang)}`);
+  addActivity(`🏭 Supplier baru: ${nama}`);
+}
+
+function startEditSup(id) { editingSupId=id; renderSupplier(); }
+function cancelEditSup() { editingSupId=null; renderSupplier(); }
+function saveEditSup(id) {
+  const s=S.supplier.find(x=>x.id===id); if (!s) return;
+  s.nama=document.getElementById(`edit-sup-nama-${id}`).value||s.nama;
+  s.kontak=document.getElementById(`edit-sup-kontak-${id}`).value||s.kontak;
+  s.hutang=parseFloat(document.getElementById(`edit-sup-hutang-${id}`).value)||s.hutang;
+  s.catatan=document.getElementById(`edit-sup-catatan-${id}`).value||s.catatan;
+  editingSupId=null; save(); renderSupplier();
+  showToast(`Supplier "${s.nama}" diupdate!`);
 }
 
 function renderSupplier() {
-  const tb = document.getElementById('supplier-table-body');
-  const totalCountEl = document.getElementById('sup-total-count');
-  const totalHutangEl = document.getElementById('sup-total-hutang');
-  const warningEl = document.getElementById('sup-warning');
-  if (!S.supplier || !S.supplier.length) {
-    if (tb) tb.innerHTML = '<tr><td colspan="6" class="no-data">Belum ada supplier — tambahkan di form atas</td></tr>';
-    if (totalCountEl) totalCountEl.textContent = '0';
-    if (totalHutangEl) totalHutangEl.textContent = 'Rp 0';
-    if (warningEl) warningEl.style.display = 'none';
+  const tb=document.getElementById('supplier-table-body');
+  const totalCountEl=document.getElementById('sup-total-count');
+  const totalHutangEl=document.getElementById('sup-total-hutang');
+  const warningEl=document.getElementById('sup-warning');
+  if (!S.supplier||!S.supplier.length) {
+    if(tb)tb.innerHTML='<tr><td colspan="6" class="no-data">Belum ada supplier</td></tr>';
+    if(totalCountEl)totalCountEl.textContent='0';
+    if(totalHutangEl)totalHutangEl.textContent='Rp 0';
+    if(warningEl)warningEl.style.display='none';
     return;
   }
-  const totalHutang = S.supplier.reduce((s, sup) => s + (sup.hutang || 0), 0);
-  if (tb) tb.innerHTML = S.supplier.map(sup => `<tr>
-    <td><strong>${sup.nama}</strong></td>
-    <td><small>${sup.kontak || '-'}</small></td>
-    <td class="${sup.hutang > 0 ? 'text-red' : ''} mono"><strong>${rp(sup.hutang)}</strong></td>
-    <td><small style="color:var(--text-tertiary)">${sup.catatan || '-'}</small></td>
-    <td><small style="color:var(--text-tertiary)">${sup.tglTerakhir || '-'}</small></td>
-    <td><button class="btn btn-danger btn-sm" onclick="hapusSupplier(${sup.id})">🗑</button></td>
-  </tr>`).join('');
-  if (totalCountEl) totalCountEl.textContent = S.supplier.length;
-  if (totalHutangEl) totalHutangEl.textContent = rp(totalHutang);
-  if (warningEl) warningEl.style.display = totalHutang > 5000000 ? 'block' : 'none';
+  const totalHutang=S.supplier.reduce((s,sup)=>s+(sup.hutang||0),0);
+  if(tb) tb.innerHTML=S.supplier.map(sup=>{
+    if (editingSupId===sup.id) {
+      return `<tr class="editing-row">
+        <td><input id="edit-sup-nama-${sup.id}" class="inline-edit-input" value="${sup.nama}"></td>
+        <td><input id="edit-sup-kontak-${sup.id}" class="inline-edit-input" value="${sup.kontak||''}"></td>
+        <td><input id="edit-sup-hutang-${sup.id}" type="number" class="inline-edit-input" value="${sup.hutang||0}"></td>
+        <td><input id="edit-sup-catatan-${sup.id}" class="inline-edit-input" value="${sup.catatan||''}"></td>
+        <td>${sup.tglTerakhir||'-'}</td>
+        <td><div class="edit-actions"><button class="btn btn-primary btn-sm" onclick="saveEditSup(${sup.id})">✓ Simpan</button><button class="btn btn-secondary btn-sm" onclick="cancelEditSup()">✕</button></div></td>
+      </tr>`;
+    }
+    return `<tr>
+      <td><strong>${sup.nama}</strong></td>
+      <td><small>${sup.kontak||'-'}</small></td>
+      <td class="${sup.hutang>0?'text-red':''} mono"><strong>${rp(sup.hutang)}</strong></td>
+      <td><small style="color:var(--text-tertiary)">${sup.catatan||'-'}</small></td>
+      <td><small style="color:var(--text-tertiary)">${sup.tglTerakhir||'-'}</small></td>
+      <td><div class="flex gap-2"><button class="btn btn-warning btn-sm" onclick="startEditSup(${sup.id})">✏️</button><button class="btn btn-danger btn-sm" onclick="hapusSupplier(${sup.id})">🗑</button></div></td>
+    </tr>`;
+  }).join('');
+  if(totalCountEl)totalCountEl.textContent=S.supplier.length;
+  if(totalHutangEl)totalHutangEl.textContent=rp(totalHutang);
+  if(warningEl)warningEl.style.display=totalHutang>5000000?'block':'none';
 }
 
 function hapusSupplier(id) {
   if (!confirm('Hapus supplier ini?')) return;
-  S.supplier = S.supplier.filter(s => s.id !== id);
-  save(); renderSupplier();
-  showToast('Supplier dihapus');
+  S.supplier=S.supplier.filter(s=>s.id!==id); save(); renderSupplier(); showToast('Supplier dihapus');
 }
 
 // ══════════════════════════════════════
 //  KASIR
 // ══════════════════════════════════════
-let currentOrder = [], selectedPay = 'cash', activeKat = 'Semua';
+let currentOrder=[],selectedPay='cash',activeKat='Semua';
 
-const menuEmoji = nm => {
-  const n = nm.toLowerCase();
-  const map = { 'geprek': '🍗', 'original': '🍗', 'ayam': '🍗', 'nasi': '🍚', 'sambal': '🌶️', 'minuman': '🥤', 'es': '🧊', 'teh': '🍵', 'jeruk': '🍊', 'jus': '🥤', 'kerupuk': '🍘', 'tempe': '🟫', 'tahu': '⬜', 'telur': '🥚', 'mie': '🍜', 'sop': '🍲', 'bakar': '🔥', 'goreng': '🍳', 'pedas': '🌶️' };
-  for (const [k, v] of Object.entries(map)) if (n.includes(k)) return v;
-  return '🍽️';
-};
+const menuEmoji=nm=>{const n=nm.toLowerCase();const map={'geprek':'🍗','original':'🍗','ayam':'🍗','nasi':'🍚','sambal':'🌶️','minuman':'🥤','es':'🧊','teh':'🍵','jeruk':'🍊','jus':'🥤','kerupuk':'🍘','tempe':'🟫','tahu':'⬜','telur':'🥚','mie':'🍜','sop':'🍲','bakar':'🔥','goreng':'🍳','pedas':'🌶️'};for(const[k,v]of Object.entries(map))if(n.includes(k))return v;return'🍽️';};
 
-function getKats() {
-  const jMap = { warung: 'Warung', resto: 'Restoran', katering: 'Katering', frozen: 'Frozen', cloud: 'Cloud' };
-  return ['Semua', ...new Set(S.menu.map(m => jMap[m.jenis] || m.jenis))];
+function getKats(){const jMap={warung:'Warung',resto:'Restoran',katering:'Katering',frozen:'Frozen',cloud:'Cloud'};return['Semua',...new Set(S.menu.map(m=>jMap[m.jenis]||m.jenis))];}
+function renderKasirCats(){document.getElementById('kasir-cats').innerHTML=getKats().map(c=>`<button class="chip ${c===activeKat?'active':''}" onclick="setKat('${c}')">${c}</button>`).join('');}
+function setKat(k){activeKat=k;renderKasirCats();renderKasirMenu();}
+
+function renderKasirMenu(){
+  const search=(document.getElementById('kasir-search').value||'').toLowerCase();
+  const jMap={warung:'Warung',resto:'Restoran',katering:'Katering',frozen:'Frozen',cloud:'Cloud'};
+  const filtered=S.menu.filter(m=>{const ms=!search||m.nama.toLowerCase().includes(search);const mk=activeKat==='Semua'||(jMap[m.jenis]||m.jenis)===activeKat;return ms&&mk;});
+  const g=document.getElementById('kasir-menu-grid');
+  if (!filtered.length){g.innerHTML=`<div style="grid-column:1/-1;color:var(--text-tertiary);text-align:center;padding:40px 0">${!S.menu.length?'Belum ada menu. Tambahkan di HPP dulu!':'Menu tidak ditemukan 🔍'}</div>`;return;}
+  g.innerHTML=filtered.map(m=>{const inO=currentOrder.find(o=>o.id===m.id);return`<div class="menu-card" onclick="addToOrder(${m.id})">${inO?`<div class="mc-badge">${inO.qty}x</div>`:''}<div class="mc-emoji">${menuEmoji(m.nama)}</div><div class="mc-name">${m.nama}</div><div class="mc-price">${rp(m.hargaJual)}</div><div class="mc-hpp">HPP: ${rp(m.hpp)}</div></div>`;}).join('');
 }
 
-function renderKasirCats() {
-  document.getElementById('kasir-cats').innerHTML = getKats().map(c =>
-    `<button class="chip ${c === activeKat ? 'active' : ''}" onclick="setKat('${c}')">${c}</button>`).join('');
-}
+function addToOrder(menuId){const menu=S.menu.find(m=>m.id===menuId);if(!menu)return;const ex=currentOrder.find(o=>o.id===menuId);if(ex)ex.qty++;else currentOrder.push({id:menuId,nama:menu.nama,harga:menu.hargaJual,hpp:menu.hpp,qty:1});renderOrderPanel();renderKasirMenu();}
+function changeQty(menuId,delta){const idx=currentOrder.findIndex(o=>o.id===menuId);if(idx<0)return;currentOrder[idx].qty+=delta;if(currentOrder[idx].qty<=0)currentOrder.splice(idx,1);renderOrderPanel();renderKasirMenu();}
+function clearOrder(){currentOrder=[];document.getElementById('order-diskon').value=0;renderOrderPanel();renderKasirMenu();}
 
-function setKat(k) { activeKat = k; renderKasirCats(); renderKasirMenu(); }
-
-function renderKasirMenu() {
-  const search = (document.getElementById('kasir-search').value || '').toLowerCase();
-  const jMap = { warung: 'Warung', resto: 'Restoran', katering: 'Katering', frozen: 'Frozen', cloud: 'Cloud' };
-  const filtered = S.menu.filter(m => {
-    const matchS = !search || m.nama.toLowerCase().includes(search);
-    const matchK = activeKat === 'Semua' || (jMap[m.jenis] || m.jenis) === activeKat;
-    return matchS && matchK;
-  });
-  const g = document.getElementById('kasir-menu-grid');
-  if (!filtered.length) {
-    g.innerHTML = `<div style="grid-column:1/-1;color:var(--text-tertiary);text-align:center;padding:40px 0">${!S.menu.length ? 'Belum ada menu. Tambahkan di HPP dulu!' : 'Menu tidak ditemukan 🔍'}</div>`;
-    return;
-  }
-  g.innerHTML = filtered.map(m => {
-    const inO = currentOrder.find(o => o.id === m.id);
-    return `<div class="menu-card" onclick="addToOrder(${m.id})">
-      ${inO ? `<div class="mc-badge">${inO.qty}x</div>` : ''}
-      <div class="mc-emoji">${menuEmoji(m.nama)}</div>
-      <div class="mc-name">${m.nama}</div>
-      <div class="mc-price">${rp(m.hargaJual)}</div>
-      <div class="mc-hpp">HPP: ${rp(m.hpp)}</div>
-    </div>`;
-  }).join('');
-}
-
-function addToOrder(menuId) {
-  const menu = S.menu.find(m => m.id === menuId); if (!menu) return;
-  const ex = currentOrder.find(o => o.id === menuId);
-  if (ex) ex.qty++; else currentOrder.push({ id: menuId, nama: menu.nama, harga: menu.hargaJual, hpp: menu.hpp, qty: 1 });
-  renderOrderPanel(); renderKasirMenu();
-}
-
-function changeQty(menuId, delta) {
-  const idx = currentOrder.findIndex(o => o.id === menuId); if (idx < 0) return;
-  currentOrder[idx].qty += delta;
-  if (currentOrder[idx].qty <= 0) currentOrder.splice(idx, 1);
-  renderOrderPanel(); renderKasirMenu();
-}
-
-function clearOrder() { currentOrder = []; document.getElementById('order-diskon').value = 0; renderOrderPanel(); renderKasirMenu(); }
-
-function renderOrderPanel() {
-  const el = document.getElementById('order-items');
-  const cnt = currentOrder.reduce((s, o) => s + o.qty, 0);
-  document.getElementById('kasir-item-count').textContent = cnt ? `${cnt} item di keranjang` : 'Keranjang kosong';
-  if (!currentOrder.length) {
-    el.innerHTML = '<div class="order-empty-state"><div class="oe-icon">🍽️</div><div class="oe-text">Pilih menu untuk mulai pesanan</div></div>';
-    document.getElementById('btn-bayar').disabled = true;
-  } else {
-    el.innerHTML = currentOrder.map(o => `
-      <div class="order-line">
-        <div class="ol-name">${o.nama}</div>
-        <div class="ol-qty">
-          <button class="ol-qty-btn" onclick="changeQty(${o.id},-1)">−</button>
-          <span class="ol-qty-num">${o.qty}</span>
-          <button class="ol-qty-btn" onclick="changeQty(${o.id},+1)">+</button>
-        </div>
-        <div class="ol-price">${rp(o.harga * o.qty)}</div>
-      </div>`).join('');
-    document.getElementById('btn-bayar').disabled = false;
-  }
+function renderOrderPanel(){
+  const el=document.getElementById('order-items');
+  const cnt=currentOrder.reduce((s,o)=>s+o.qty,0);
+  document.getElementById('kasir-item-count').textContent=cnt?`${cnt} item di keranjang`:'Keranjang kosong';
+  if (!currentOrder.length){el.innerHTML='<div class="order-empty-state"><div class="oe-icon">🍽️</div><div class="oe-text">Pilih menu untuk mulai pesanan</div></div>';document.getElementById('btn-bayar').disabled=true;}
+  else{el.innerHTML=currentOrder.map(o=>`<div class="order-line"><div class="ol-name">${o.nama}</div><div class="ol-qty"><button class="ol-qty-btn" onclick="changeQty(${o.id},-1)">−</button><span class="ol-qty-num">${o.qty}</span><button class="ol-qty-btn" onclick="changeQty(${o.id},+1)">+</button></div><div class="ol-price">${rp(o.harga*o.qty)}</div></div>`).join('');document.getElementById('btn-bayar').disabled=false;}
   updateOrderTotal();
 }
 
-function updateOrderTotal() {
-  const sub = currentOrder.reduce((s, o) => s + o.harga * o.qty, 0);
-  const dpct = parseFloat(document.getElementById('order-diskon').value) || 0;
-  const dnom = sub * dpct / 100;
-  const total = sub - dnom;
-  document.getElementById('order-subtotal').textContent = rp(sub);
-  const dr = document.getElementById('order-disc-row');
-  if (dpct > 0) { dr.style.display = 'flex'; document.getElementById('order-disc-val').textContent = '-' + rp(dnom); }
-  else dr.style.display = 'none';
-  document.getElementById('order-total').textContent = rp(total);
+function updateOrderTotal(){
+  const sub=currentOrder.reduce((s,o)=>s+o.harga*o.qty,0);
+  const dpct=parseFloat(document.getElementById('order-diskon').value)||0;
+  const dnom=sub*dpct/100, total=sub-dnom;
+  document.getElementById('order-subtotal').textContent=rp(sub);
+  const dr=document.getElementById('order-disc-row');
+  if(dpct>0){dr.style.display='flex';document.getElementById('order-disc-val').textContent='-'+rp(dnom);}else dr.style.display='none';
+  document.getElementById('order-total').textContent=rp(total);
 }
 
-function getOrderTotal() {
-  const sub = currentOrder.reduce((s, o) => s + o.harga * o.qty, 0);
-  return sub * (1 - (parseFloat(document.getElementById('order-diskon').value) || 0) / 100);
-}
+function getOrderTotal(){const sub=currentOrder.reduce((s,o)=>s+o.harga*o.qty,0);return sub*(1-(parseFloat(document.getElementById('order-diskon').value)||0)/100);}
 
-function openPaymentModal() {
-  if (!currentOrder.length) return;
-  const total = getOrderTotal();
-  document.getElementById('modal-total').textContent = rp(total);
-  document.getElementById('cash-input').value = '';
-  document.getElementById('change-box').style.display = 'none';
+function openPaymentModal(){
+  if(!currentOrder.length)return;
+  const total=getOrderTotal();
+  document.getElementById('modal-total').textContent=rp(total);
+  document.getElementById('cash-input').value='';
+  document.getElementById('change-box').style.display='none';
   renderQuickNominals(total);
-  selectedPay = 'cash';
-  document.querySelectorAll('.pm-card').forEach(el => el.classList.remove('sel'));
+  selectedPay='cash';
+  document.querySelectorAll('.pm-card').forEach(el=>el.classList.remove('sel'));
   document.querySelector('.pm-card').classList.add('sel');
-  document.getElementById('cash-section').style.display = 'block';
-  document.getElementById('noncash-section').style.display = 'none';
-  document.getElementById('btn-konfirmasi').disabled = false;
+  document.getElementById('cash-section').style.display='block';
+  document.getElementById('noncash-section').style.display='none';
+  document.getElementById('btn-konfirmasi').disabled=false;
   document.getElementById('payment-modal').classList.add('open');
 }
+function closePaymentModal(){document.getElementById('payment-modal').classList.remove('open');}
 
-function closePaymentModal() { document.getElementById('payment-modal').classList.remove('open'); }
-
-function renderQuickNominals(total) {
-  const rounds = [Math.ceil(total / 1000) * 1000, Math.ceil(total / 5000) * 5000, Math.ceil(total / 10000) * 10000, Math.ceil(total / 50000) * 50000, Math.ceil(total / 100000) * 100000];
-  const unique = [...new Set([Math.round(total), ...rounds])].filter(n => n >= total).slice(0, 5);
-  document.getElementById('quick-nominals').innerHTML = unique.map(n => `<button class="btn btn-secondary btn-sm" onclick="setCash(${n})">${rp(n)}</button>`).join('');
+function renderQuickNominals(total){
+  const rounds=[Math.ceil(total/1000)*1000,Math.ceil(total/5000)*5000,Math.ceil(total/10000)*10000,Math.ceil(total/50000)*50000,Math.ceil(total/100000)*100000];
+  const unique=[...new Set([Math.round(total),...rounds])].filter(n=>n>=total).slice(0,5);
+  document.getElementById('quick-nominals').innerHTML=unique.map(n=>`<button class="btn btn-secondary btn-sm" onclick="setCash(${n})">${rp(n)}</button>`).join('');
 }
 
-function setCash(n) { document.getElementById('cash-input').value = n; hitungKembalian(); }
-
-function hitungKembalian() {
-  const total = getOrderTotal();
-  const bayar = parseFloat(document.getElementById('cash-input').value) || 0;
-  const kem = bayar - total;
-  const box = document.getElementById('change-box');
-  if (bayar >= total) {
-    box.style.display = 'block';
-    document.getElementById('change-value').textContent = rp(kem);
-    document.getElementById('btn-konfirmasi').disabled = false;
-  } else {
-    box.style.display = 'none';
-    document.getElementById('btn-konfirmasi').disabled = bayar <= 0;
-  }
+function setCash(n){document.getElementById('cash-input').value=n;hitungKembalian();}
+function hitungKembalian(){
+  const total=getOrderTotal(), bayar=parseFloat(document.getElementById('cash-input').value)||0, kem=bayar-total;
+  const box=document.getElementById('change-box');
+  if(bayar>=total){box.style.display='block';document.getElementById('change-value').textContent=rp(kem);document.getElementById('btn-konfirmasi').disabled=false;}
+  else{box.style.display='none';document.getElementById('btn-konfirmasi').disabled=bayar<=0;}
 }
 
-function selectPay(el, method) {
-  selectedPay = method;
-  document.querySelectorAll('.pm-card').forEach(e => e.classList.remove('sel'));
-  el.classList.add('sel');
-  const isCash = method === 'cash';
-  document.getElementById('cash-section').style.display = isCash ? 'block' : 'none';
-  document.getElementById('noncash-section').style.display = isCash ? 'none' : 'block';
-  const qrSection = document.getElementById('qr-section');
-  const payDetailSection = document.getElementById('payment-detail-section');
-  const payDetailContent = document.getElementById('payment-detail-content');
-  const isQR = method === 'qris' || method === 'shopeepay';
-  const isVA = method === 'dana' || method === 'ovo' || method === 'gopay';
-  qrSection.style.display = isQR ? 'block' : 'none';
-  payDetailSection.style.display = (method === 'transfer' || method === 'debit' || isVA) ? 'block' : 'none';
-  const labels = { qris: 'Scan QRIS.', transfer: 'Transfer bank.', debit: 'Gesek/tap kartu.', dana: 'Via DANA.', ovo: 'Via OVO.', gopay: 'Via GoPay.', shopeepay: 'Scan ShopeePay.' };
-  document.getElementById('noncash-info').textContent = labels[method] || 'Pastikan pembayaran sudah diterima.';
-  if (isQR) {
-    const kode = method.toUpperCase() + '-' + Date.now().toString().slice(-6);
-    document.getElementById('qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent('Amelia-UMKM-' + kode)}`;
-    document.getElementById('barcode-text').textContent = kode;
-  }
-  if (isVA) {
-    const vaNum = '999001' + Date.now().toString().slice(-6);
-    const bNames = { dana: 'Bank Mandiri (DANA)', ovo: 'Bank BCA (OVO)', gopay: 'GoPay VA' };
-    payDetailContent.innerHTML = `<strong>VA Number:</strong> <span style="font-family:monospace;font-size:1.1rem;color:var(--accent)">${vaNum.substring(0, 3)}-${vaNum.substring(3, 6)}-${vaNum.substring(6)}</span><br><strong>Bank:</strong> ${bNames[method]}<br><strong>Nominal:</strong> ${rp(getOrderTotal())}`;
-  }
-  if (method === 'transfer' && S.target.rekening) {
-    const r = S.target.rekening;
-    payDetailContent.innerHTML = `<strong>Bank:</strong> ${r.bank || 'Belum diset'}<br><strong>No. Rek:</strong> ${r.account || 'Belum diset'}<br><strong>Atas Nama:</strong> ${r.owner || 'Belum diset'}<br><strong>Nominal:</strong> ${rp(getOrderTotal())}`;
-  }
-  if (method === 'debit') {
-    payDetailContent.innerHTML = `<strong>Instruksi:</strong><br>1. Gesek/tap kartu ke mesin EDC<br>2. Masukkan PIN<br>3. Tunggu approval<br><strong>Nominal:</strong> ${rp(getOrderTotal())}`;
-  }
-  document.getElementById('btn-konfirmasi').disabled = false;
+function selectPay(el,method){
+  selectedPay=method;
+  document.querySelectorAll('.pm-card').forEach(e=>e.classList.remove('sel')); el.classList.add('sel');
+  const isCash=method==='cash';
+  document.getElementById('cash-section').style.display=isCash?'block':'none';
+  document.getElementById('noncash-section').style.display=isCash?'none':'block';
+  const qrSection=document.getElementById('qr-section'), payDetailSection=document.getElementById('payment-detail-section'), payDetailContent=document.getElementById('payment-detail-content');
+  const isQR=method==='qris'||method==='shopeepay', isVA=method==='dana'||method==='ovo'||method==='gopay';
+  qrSection.style.display=isQR?'block':'none';
+  payDetailSection.style.display=(method==='transfer'||method==='debit'||isVA)?'block':'none';
+  const labels={qris:'Scan QRIS.',transfer:'Transfer bank.',debit:'Gesek/tap kartu.',dana:'Via DANA.',ovo:'Via OVO.',gopay:'Via GoPay.',shopeepay:'Scan ShopeePay.'};
+  document.getElementById('noncash-info').textContent=labels[method]||'Pastikan pembayaran sudah diterima.';
+  if(isQR){const kode=method.toUpperCase()+'-'+Date.now().toString().slice(-6);document.getElementById('qr-img').src=`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent('Amelia-UMKM-'+kode)}`;document.getElementById('barcode-text').textContent=kode;}
+  if(isVA){const vaNum='999001'+Date.now().toString().slice(-6);const bNames={dana:'Bank Mandiri (DANA)',ovo:'Bank BCA (OVO)',gopay:'GoPay VA'};payDetailContent.innerHTML=`<strong>VA Number:</strong> <span style="font-family:monospace;font-size:1.1rem;color:var(--accent)">${vaNum.substring(0,3)}-${vaNum.substring(3,6)}-${vaNum.substring(6)}</span><br><strong>Bank:</strong> ${bNames[method]}<br><strong>Nominal:</strong> ${rp(getOrderTotal())}`;}
+  if(method==='transfer'&&S.target.rekening){const r=S.target.rekening;payDetailContent.innerHTML=`<strong>Bank:</strong> ${r.bank||'Belum diset'}<br><strong>No. Rek:</strong> ${r.account||'Belum diset'}<br><strong>Atas Nama:</strong> ${r.owner||'Belum diset'}<br><strong>Nominal:</strong> ${rp(getOrderTotal())}`;}
+  if(method==='debit'){payDetailContent.innerHTML=`<strong>Instruksi:</strong><br>1. Gesek/tap kartu ke mesin EDC<br>2. Masukkan PIN<br>3. Tunggu approval<br><strong>Nominal:</strong> ${rp(getOrderTotal())}`;}
+  document.getElementById('btn-konfirmasi').disabled=false;
 }
 
-function konfirmasiPembayaran() {
-  const total = getOrderTotal();
-  const sub = currentOrder.reduce((s, o) => s + o.harga * o.qty, 0);
-  const dpct = parseFloat(document.getElementById('order-diskon').value) || 0;
-  const bayar = selectedPay === 'cash' ? (parseFloat(document.getElementById('cash-input').value) || 0) : total;
-  const kem = bayar - total;
-  const meja = document.getElementById('order-meja').value || '-';
-  const tipe = document.getElementById('order-tipe').value;
-  const waktu = nowDT();
-  const orderNo = 'ORD-' + Date.now().toString().slice(-6);
-  if (selectedPay === 'cash' && bayar < total) { showToast('Uang tidak cukup!', 'error'); return; }
-  currentOrder.forEach(o => {
-    const totalItem = o.harga * o.qty * (1 - dpct / 100);
-    const hppItem = o.hpp * o.qty;
-    S.transaksi.push({
-      id: Date.now() + Math.random(), menuId: o.id, menuNama: o.nama, qty: o.qty,
-      harga: o.harga * (1 - dpct / 100), total: totalItem, hpp: o.hpp, totalHPP: hppItem,
-      laba: totalItem - hppItem, waktu, catatan: `${meja}|${tipe}|${orderNo}|${selectedPay}`, jenis: 'jual'
-    });
+function konfirmasiPembayaran(){
+  const total=getOrderTotal(), sub=currentOrder.reduce((s,o)=>s+o.harga*o.qty,0);
+  const dpct=parseFloat(document.getElementById('order-diskon').value)||0;
+  const bayar=selectedPay==='cash'?(parseFloat(document.getElementById('cash-input').value)||0):total;
+  const kem=bayar-total, meja=document.getElementById('order-meja').value||'-', tipe=document.getElementById('order-tipe').value;
+  const waktu=nowDT(), orderNo='ORD-'+Date.now().toString().slice(-6);
+  if(selectedPay==='cash'&&bayar<total){showToast('Uang tidak cukup!','error');return;}
+  currentOrder.forEach(o=>{const totalItem=o.harga*o.qty*(1-dpct/100), hppItem=o.hpp*o.qty;
+    S.transaksi.push({id:Date.now()+Math.random(),menuId:o.id,menuNama:o.nama,qty:o.qty,harga:o.harga*(1-dpct/100),total:totalItem,hpp:o.hpp,totalHPP:hppItem,laba:totalItem-hppItem,waktu,catatan:`${meja}|${tipe}|${orderNo}|${selectedPay}`,jenis:'jual'});
   });
   save(); closePaymentModal();
-  showReceipt(orderNo, meja, tipe, sub, dpct, total, bayar, kem);
+  showReceipt(orderNo,meja,tipe,sub,dpct,total,bayar,kem);
   addActivity(`✅ ${orderNo} — ${rp(total)} via ${selectedPay}`);
   renderDashboard();
 }
 
-function showReceipt(orderNo, meja, tipe, sub, dpct, total, bayar, kem) {
-  const now = new Date().toLocaleString('id-ID');
-  const storeName = S.target.storeName || 'Amelia UMKM';
-  const tipeL = { 'dine-in': 'Dine In', 'takeaway': 'Take Away', 'gofood': 'GoFood', 'grabfood': 'GrabFood', 'shopeefood': 'ShopeeFood' };
-  const payL = { cash: 'Tunai', qris: 'QRIS', transfer: 'Transfer', debit: 'Kartu Debit', dana: 'DANA', ovo: 'OVO', gopay: 'GoPay', shopeepay: 'ShopeePay' };
-  document.getElementById('receipt-content').innerHTML = `
-    <div class="rt">🔥 ${storeName.toUpperCase()}</div>
-    <div class="rs">${now}</div>
-    <hr>
-    <div class="rr"><span>No. Order</span><span>${orderNo}</span></div>
-    <div class="rr"><span>Meja/Nama</span><span>${meja}</span></div>
-    <div class="rr"><span>Tipe</span><span>${tipeL[tipe] || tipe}</span></div>
-    <hr>
-    ${currentOrder.map(o => `<div class="rr"><span>${o.nama} x${o.qty}</span><span>${rp(o.harga * o.qty)}</span></div>`).join('')}
-    <hr>
-    <div class="rr"><span>Subtotal</span><span>${rp(sub)}</span></div>
-    ${dpct > 0 ? `<div class="rr"><span>Diskon ${dpct}%</span><span>-${rp(sub * dpct / 100)}</span></div>` : ''}
-    <div class="rtotal"><span>TOTAL</span><span>${rp(total)}</span></div>
-    <hr>
-    <div class="rr"><span>Pembayaran</span><span>${payL[selectedPay] || selectedPay}</span></div>
-    ${selectedPay === 'cash' ? `<div class="rr"><span>Diterima</span><span>${rp(bayar)}</span></div><div class="rr" style="font-weight:700"><span>Kembalian</span><span>${rp(kem)}</span></div>` : ''}
-    <div class="rf">— Terima kasih sudah mampir! 🙏 —</div>`;
+function showReceipt(orderNo,meja,tipe,sub,dpct,total,bayar,kem){
+  const now=new Date().toLocaleString('id-ID');
+  const storeName=S.target.storeName||'Amelia UMKM';
+  const tipeL={'dine-in':'Dine In','takeaway':'Take Away','gofood':'GoFood','grabfood':'GrabFood','shopeefood':'ShopeeFood'};
+  const payL={cash:'Tunai',qris:'QRIS',transfer:'Transfer',debit:'Kartu Debit',dana:'DANA',ovo:'OVO',gopay:'GoPay',shopeepay:'ShopeePay'};
+  document.getElementById('receipt-content').innerHTML=`<div class="rt">🔥 ${storeName.toUpperCase()}</div><div class="rs">${now}</div><hr><div class="rr"><span>No. Order</span><span>${orderNo}</span></div><div class="rr"><span>Meja/Nama</span><span>${meja}</span></div><div class="rr"><span>Tipe</span><span>${tipeL[tipe]||tipe}</span></div><hr>${currentOrder.map(o=>`<div class="rr"><span>${o.nama} x${o.qty}</span><span>${rp(o.harga*o.qty)}</span></div>`).join('')}<hr><div class="rr"><span>Subtotal</span><span>${rp(sub)}</span></div>${dpct>0?`<div class="rr"><span>Diskon ${dpct}%</span><span>-${rp(sub*dpct/100)}</span></div>`:''}<div class="rtotal"><span>TOTAL</span><span>${rp(total)}</span></div><hr><div class="rr"><span>Pembayaran</span><span>${payL[selectedPay]||selectedPay}</span></div>${selectedPay==='cash'?`<div class="rr"><span>Diterima</span><span>${rp(bayar)}</span></div><div class="rr" style="font-weight:700"><span>Kembalian</span><span>${rp(kem)}</span></div>`:''}<div class="rf">— Terima kasih sudah mampir! 🙏 —</div>`;
   document.getElementById('receipt-modal').classList.add('open');
-  clearOrder();
-  document.getElementById('order-meja').value = '';
+  clearOrder(); document.getElementById('order-meja').value='';
 }
-
-function closeReceiptModal() { document.getElementById('receipt-modal').classList.remove('open'); }
-
-function printReceipt() {
-  const c = document.getElementById('receipt-content').innerHTML;
-  const w = window.open('', '_blank', 'width=400,height=600');
-  w.document.write(`<html><head><title>Struk</title><style>body{font-family:'Courier New',monospace;padding:16px;font-size:13px}.rt{text-align:center;font-size:16px;font-weight:700}.rs,.rf{text-align:center;font-size:11px;color:#666}.rr{display:flex;justify-content:space-between;margin-bottom:3px}.rtotal{display:flex;justify-content:space-between;font-weight:bold;font-size:15px;margin-top:6px}hr{border:none;border-top:1px dashed #999;margin:8px 0}</style></head><body>${c}</body></html>`);
-  w.document.close(); w.print();
-}
+function closeReceiptModal(){document.getElementById('receipt-modal').classList.remove('open');}
+function printReceipt(){const c=document.getElementById('receipt-content').innerHTML;const w=window.open('','_blank','width=400,height=600');w.document.write(`<html><head><title>Struk</title><style>body{font-family:'Courier New',monospace;padding:16px;font-size:13px}.rt{text-align:center;font-size:16px;font-weight:700}.rs,.rf{text-align:center;font-size:11px;color:#666}.rr{display:flex;justify-content:space-between;margin-bottom:3px}.rtotal{display:flex;justify-content:space-between;font-weight:bold;font-size:15px;margin-top:6px}hr{border:none;border-top:1px dashed #999;margin:8px 0}</style></head><body>${c}</body></html>`);w.document.close();w.print();}
 
 // ══════════════════════════════════════
 //  DASHBOARD
 // ══════════════════════════════════════
-let activities = [];
+let activities=[];
 
-function addActivity(msg) {
-  activities.unshift({ msg, time: getTimeStr() });
-  if (activities.length > 20) activities.pop();
-  renderActivity();
+function addActivity(msg){activities.unshift({msg,time:getTimeStr()});if(activities.length>20)activities.pop();renderActivity();}
+
+function renderActivity(){
+  const el=document.getElementById('dash-activity'); if(!el)return;
+  if(!activities.length){el.innerHTML='<div class="no-data"><div class="nd-icon">💤</div>Belum ada aktivitas</div>';return;}
+  el.innerHTML=activities.slice(0,10).map(a=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed rgba(248,166,35,0.07);font-size:0.78rem;gap:8px"><span style="line-height:1.4">${a.msg}</span><span style="color:var(--text-tertiary);font-size:0.68rem;white-space:nowrap">${a.time}</span></div>`).join('');
 }
 
-function renderActivity() {
-  const el = document.getElementById('dash-activity');
-  if (!el) return;
-  if (!activities.length) { el.innerHTML = '<div class="no-data"><div class="nd-icon">💤</div>Belum ada aktivitas</div>'; return; }
-  el.innerHTML = activities.slice(0, 10).map(a => `
-    <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed rgba(248,166,35,0.07);font-size:0.78rem;gap:8px">
-      <span style="line-height:1.4">${a.msg}</span>
-      <span style="color:var(--text-tertiary);font-size:0.68rem;white-space:nowrap">${a.time}</span>
-    </div>`).join('');
+function renderDashboard(){
+  const tod=today();
+  const tt=S.transaksi.filter(t=>t.waktu.startsWith(tod));
+  const te=S.expenses.filter(e=>e.tgl===tod);
+  const omzet=tt.reduce((s,t)=>s+t.total,0), hpp=tt.reduce((s,t)=>s+t.totalHPP,0), exp=te.reduce((s,e)=>s+e.jumlah,0);
+  const laba=omzet-hpp-exp, marginPct=omzet>0?(laba/omzet*100).toFixed(1):0;
+  const low=S.stok.filter(s=>s.qty<=s.minStok).length;
+
+  const depH=tt.reduce((s,t)=>{const menu=S.menu.find(m=>m.id===t.menuId);return s+(menu&&menu.depresiasi?menu.depresiasi*t.qty:0);},0);
+  const lastDepKey='dep_'+tod;
+  const lastDep=parseFloat(sessionStorage.getItem(lastDepKey))||0;
+  if(depH>lastDep){S.danaPenyusutan=(S.danaPenyusutan||0)+(depH-lastDep);sessionStorage.setItem(lastDepKey,depH);save();}
+
+  document.getElementById('kpi-omzet').textContent=rp(omzet);
+  document.getElementById('kpi-omzet-trx').textContent=tt.length+' transaksi';
+  document.getElementById('kpi-laba').textContent=rp(laba);
+  const mdEl=document.getElementById('kpi-margin-delta');
+  mdEl.textContent=`Margin ${marginPct}%`;
+  mdEl.className='sc-delta '+(laba>=0?'delta-up':'delta-dn');
+  document.getElementById('kpi-dana-penyusutan').textContent=rp(S.danaPenyusutan);
+  document.getElementById('kpi-stok-alert').textContent=low;
+  document.getElementById('kpi-stok-meta').textContent=low>0?'item hampir habis!':'semua stok aman';
+
+  renderDash7Chart(); renderTerlaris(); renderActivity(); renderDashLowStok(); renderDashInsight(); renderDashTargetRing(); updateNavBadge();
 }
 
-function renderDashboard() {
-  const tod = today();
-  const tt = S.transaksi.filter(t => t.waktu.startsWith(tod));
-  const te = S.expenses.filter(e => e.tgl === tod);
-  const omzet = tt.reduce((s, t) => s + t.total, 0);
-  const hpp = tt.reduce((s, t) => s + t.totalHPP, 0);
-  const exp = te.reduce((s, e) => s + e.jumlah, 0);
-  const laba = omzet - hpp - exp;
-  const marginPct = omzet > 0 ? (laba / omzet * 100).toFixed(1) : 0;
-  const low = S.stok.filter(s => s.qty <= s.minStok).length;
-
-  // Akumulasi dana penyusutan dari transaksi hari ini
-  const depH = tt.reduce((s, t) => {
-    const menu = S.menu.find(m => m.id === t.menuId);
-    return s + (menu && menu.depresiasi ? menu.depresiasi * t.qty : 0);
-  }, 0);
-  const lastDepKey = 'dep_' + tod;
-  const lastDep = parseFloat(sessionStorage.getItem(lastDepKey)) || 0;
-  if (depH > lastDep) { S.danaPenyusutan = (S.danaPenyusutan || 0) + (depH - lastDep); sessionStorage.setItem(lastDepKey, depH); save(); }
-
-  document.getElementById('kpi-omzet').textContent = rp(omzet);
-  document.getElementById('kpi-omzet-trx').textContent = tt.length + ' transaksi';
-  document.getElementById('kpi-laba').textContent = rp(laba);
-  const mdEl = document.getElementById('kpi-margin-delta');
-  mdEl.textContent = `Margin ${marginPct}%`;
-  mdEl.className = 'sc-delta ' + (laba >= 0 ? 'delta-up' : 'delta-dn');
-  document.getElementById('kpi-dana-penyusutan').textContent = rp(S.danaPenyusutan);
-  document.getElementById('kpi-stok-alert').textContent = low;
-  document.getElementById('kpi-stok-meta').textContent = low > 0 ? 'item hampir habis!' : 'semua stok aman';
-
-  renderDash7Chart();
-  renderTerlaris();
-  renderActivity();
-  renderDashLowStok();
-  renderDashInsight();
-  renderDashTargetRing();
-  updateNavBadge();
+function renderDash7Chart(){
+  const el=document.getElementById('dash-chart7');
+  const days=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d.toISOString().split('T')[0]);}
+  const tots=days.map(d=>({d,v:S.transaksi.filter(t=>t.waktu.startsWith(d)).reduce((s,t)=>s+t.total,0)}));
+  const maxV=Math.max(...tots.map(t=>t.v),1);
+  const total7=tots.reduce((s,t)=>s+t.v,0);
+  document.getElementById('dash-7total').textContent=rp(total7);
+  el.innerHTML=tots.map(t=>{const pct=(t.v/maxV*100).toFixed(0);const day=new Date(t.d+'T00:00:00').toLocaleDateString('id-ID',{weekday:'short'});const isToday=t.d===today();return`<div class="chart-col">${t.v>0?`<div class="chart-ylabel">${fmt(t.v/1000)}k</div>`:'<div style="height:14px"></div>'}<div class="chart-bar-el" style="height:${Math.max(pct,2)}%;background:${isToday?'linear-gradient(180deg,var(--primary),var(--primary-light))':'linear-gradient(180deg,var(--accent),rgba(249,115,22,0.5))'}"></div><div class="chart-xlabel" style="${isToday?'color:var(--accent);font-weight:700':''}">${day}</div></div>`;}).join('');
 }
 
-function renderDash7Chart() {
-  const el = document.getElementById('dash-chart7');
-  const days = [];
-  for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d.toISOString().split('T')[0]); }
-  const tots = days.map(d => ({ d, v: S.transaksi.filter(t => t.waktu.startsWith(d)).reduce((s, t) => s + t.total, 0) }));
-  const maxV = Math.max(...tots.map(t => t.v), 1);
-  const total7 = tots.reduce((s, t) => s + t.v, 0);
-  document.getElementById('dash-7total').textContent = rp(total7);
-  el.innerHTML = tots.map(t => {
-    const pct = (t.v / maxV * 100).toFixed(0);
-    const day = new Date(t.d + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short' });
-    const isToday = t.d === today();
-    return `<div class="chart-col">
-      ${t.v > 0 ? `<div class="chart-ylabel">${fmt(t.v / 1000)}k</div>` : '<div style="height:14px"></div>'}
-      <div class="chart-bar-el" style="height:${Math.max(pct, 2)}%;background:${isToday ? 'linear-gradient(180deg,var(--primary),var(--primary-light))' : 'linear-gradient(180deg,var(--accent),rgba(249,115,22,0.5))'}"></div>
-      <div class="chart-xlabel" style="${isToday ? 'color:var(--accent);font-weight:700' : ''}">${day}</div>
-    </div>`;
-  }).join('');
+function renderTerlaris(){
+  const mm={};S.transaksi.forEach(t=>{mm[t.menuNama]=(mm[t.menuNama]||0)+t.qty;});
+  const sorted=Object.entries(mm).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const el=document.getElementById('dash-terlaris');
+  if(!sorted.length){el.innerHTML='<div class="no-data"><div class="nd-icon">🏆</div>Belum ada data penjualan</div>';return;}
+  const maxQ=sorted[0][1];const medals=['🥇','🥈','🥉','4️⃣','5️⃣'];
+  el.innerHTML=sorted.map(([nama,qty],i)=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span style="font-size:0.83rem;font-weight:600">${medals[i]} ${nama}</span><span class="text-amber font-bold" style="font-family:'Playfair Display'">${fmt(qty)} <span style="font-weight:400;font-size:0.7rem;color:var(--text-tertiary)">porsi</span></span></div><div class="progress-bar"><div class="progress-fill" style="width:${(qty/maxQ*100).toFixed(0)}%;background:var(--accent)"></div></div></div>`).join('');
 }
 
-function renderTerlaris() {
-  const mm = {};
-  S.transaksi.forEach(t => { mm[t.menuNama] = (mm[t.menuNama] || 0) + t.qty; });
-  const sorted = Object.entries(mm).sort((a, b) => b[1] - a[1]).slice(0, 5);
-  const el = document.getElementById('dash-terlaris');
-  if (!sorted.length) { el.innerHTML = '<div class="no-data"><div class="nd-icon">🏆</div>Belum ada data penjualan</div>'; return; }
-  const maxQ = sorted[0][1];
-  const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
-  el.innerHTML = sorted.map(([nama, qty], i) => `
-    <div style="margin-bottom:12px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
-        <span style="font-size:0.83rem;font-weight:600">${medals[i]} ${nama}</span>
-        <span class="text-amber font-bold" style="font-family:'Playfair Display'">${fmt(qty)} <span style="font-weight:400;font-size:0.7rem;color:var(--text-tertiary)">porsi</span></span>
-      </div>
-      <div class="progress-bar"><div class="progress-fill" style="width:${(qty / maxQ * 100).toFixed(0)}%;background:var(--accent)"></div></div>
-    </div>`).join('');
+function renderDashLowStok(){
+  const low=S.stok.filter(s=>s.qty<=s.minStok);
+  const el=document.getElementById('dash-low-stok');
+  if(!low.length){el.innerHTML='<div class="no-data"><div class="nd-icon">✅</div>Semua stok aman</div>';return;}
+  el.innerHTML=low.map(s=>`<div class="brow"><span class="bl text-red">⚠ ${s.nama}</span><span class="bv text-red">${fmt(s.qty)} ${s.satuan}</span></div>`).join('');
 }
 
-function renderDashLowStok() {
-  const low = S.stok.filter(s => s.qty <= s.minStok);
-  const el = document.getElementById('dash-low-stok');
-  if (!low.length) { el.innerHTML = '<div class="no-data"><div class="nd-icon">✅</div>Semua stok aman</div>'; return; }
-  el.innerHTML = low.map(s => `<div class="brow"><span class="bl text-red">⚠ ${s.nama}</span><span class="bv text-red">${fmt(s.qty)} ${s.satuan}</span></div>`).join('');
-}
-
-function renderDashInsight() {
-  const el = document.getElementById('dash-insight');
-  if (!S.transaksi.length) { el.innerHTML = '<div class="no-data"><div class="nd-icon">💡</div>Mulai catat transaksi untuk insight</div>'; return; }
-  const tod = today();
-  const todTrx = S.transaksi.filter(t => t.waktu.startsWith(tod));
-  const omzetH = todTrx.reduce((s, t) => s + t.total, 0);
-  const hppH = todTrx.reduce((s, t) => s + t.totalHPP, 0);
-  const labaH = omzetH - hppH;
-  const marginH = omzetH > 0 ? (labaH / omzetH * 100).toFixed(1) : 0;
-  const hourMap = {};
-  S.transaksi.forEach(t => { const h = parseInt(t.waktu.split('T')[1]); hourMap[h] = (hourMap[h] || 0) + t.total; });
-  const bestHour = Object.entries(hourMap).sort((a, b) => b[1] - a[1])[0];
-  const mm = {};
-  S.transaksi.forEach(t => { mm[t.menuNama] = (mm[t.menuNama] || 0) + t.laba; });
-  const bestMenu = Object.entries(mm).sort((a, b) => b[1] - a[1])[0];
-  el.innerHTML = `
-    <div class="brow"><span class="bl">💰 Margin Hari Ini</span><span class="bv ${parseFloat(marginH) >= 30 ? 'text-green' : 'text-red'}">${marginH}%</span></div>
-    ${bestHour ? `<div class="brow"><span class="bl">⏰ Jam Tersibuk</span><span class="bv text-amber">${bestHour[0]}:00 — ${parseInt(bestHour[0]) + 1}:00</span></div>` : ''}
-    ${bestMenu ? `<div class="brow"><span class="bl">⭐ Menu Paling Profit</span><span class="bv text-green">${bestMenu[0]}</span></div>` : ''}
-    <div class="brow"><span class="bl">📊 Total Menu</span><span class="bv">${S.menu.length} menu</span></div>
-    <div class="brow"><span class="bl">📦 Item Stok</span><span class="bv">${S.stok.length} item</span></div>
-    <div class="brow"><span class="bl">🏭 Supplier</span><span class="bv">${S.supplier.length} supplier</span></div>
-    <div class="brow"><span class="bl">💰 Total Aset</span><span class="bv">${S.aset.length} aset</span></div>`;
+function renderDashInsight(){
+  const el=document.getElementById('dash-insight');
+  if(!S.transaksi.length){el.innerHTML='<div class="no-data"><div class="nd-icon">💡</div>Mulai catat transaksi untuk insight</div>';return;}
+  const tod=today();
+  const todTrx=S.transaksi.filter(t=>t.waktu.startsWith(tod));
+  const omzetH=todTrx.reduce((s,t)=>s+t.total,0), hppH=todTrx.reduce((s,t)=>s+t.totalHPP,0);
+  const labaH=omzetH-hppH, marginH=omzetH>0?(labaH/omzetH*100).toFixed(1):0;
+  const hourMap={};
+  S.transaksi.forEach(t=>{const h=parseInt(t.waktu.split('T')[1]);hourMap[h]=(hourMap[h]||0)+t.total;});
+  const bestHour=Object.entries(hourMap).sort((a,b)=>b[1]-a[1])[0];
+  const mm={};S.transaksi.forEach(t=>{mm[t.menuNama]=(mm[t.menuNama]||0)+t.laba;});
+  const bestMenu=Object.entries(mm).sort((a,b)=>b[1]-a[1])[0];
+  el.innerHTML=`<div class="brow"><span class="bl">💰 Margin Hari Ini</span><span class="bv ${parseFloat(marginH)>=30?'text-green':'text-red'}">${marginH}%</span></div>${bestHour?`<div class="brow"><span class="bl">⏰ Jam Tersibuk</span><span class="bv text-amber">${bestHour[0]}:00</span></div>`:''}${bestMenu?`<div class="brow"><span class="bl">⭐ Menu Paling Profit</span><span class="bv text-green">${bestMenu[0]}</span></div>`:''}<div class="brow"><span class="bl">📊 Total Menu</span><span class="bv">${S.menu.length}</span></div><div class="brow"><span class="bl">📦 Item Stok</span><span class="bv">${S.stok.length}</span></div><div class="brow"><span class="bl">🏭 Supplier</span><span class="bv">${S.supplier.length}</span></div><div class="brow"><span class="bl">💰 Total Aset</span><span class="bv">${S.aset.length}</span></div>`;
 }
 
 // ══════════════════════════════════════
 //  INIT
 // ══════════════════════════════════════
-function init() {
+function init(){
   load();
-  // Set default date values
-  const stokTgl = document.getElementById('stok-tanggal');
-  if (stokTgl) stokTgl.value = today();
-  const expTgl = document.getElementById('exp-tanggal');
-  if (expTgl) expTgl.value = today();
-  const trxWaktu = document.getElementById('trx-waktu');
-  if (trxWaktu) trxWaktu.value = nowDT();
-  const lapBulan = document.getElementById('lap-bulan');
-  if (lapBulan) lapBulan.value = new Date().toISOString().slice(0, 7);
+  const stokTgl=document.getElementById('stok-tanggal'); if(stokTgl)stokTgl.value=today();
+  const expTgl=document.getElementById('exp-tanggal'); if(expTgl)expTgl.value=today();
+  const trxWaktu=document.getElementById('trx-waktu'); if(trxWaktu)trxWaktu.value=nowDT();
+  const lapBulan=document.getElementById('lap-bulan'); if(lapBulan)lapBulan.value=new Date().toISOString().slice(0,7);
 
-  initHPP();
-  hitungHPP();
-  updateHppAsetInfo();
-  renderMenuTable();
-  renderStokTable();
-  renderHistoriStok();
-  updateMenuDd();
-  updateStokDd();
-  renderDashboard();
-  renderLaporan();
-  renderAset();
-  renderSupplier();
+  initHPP(); hitungHPP(); updateHppAsetInfo();
+  renderMenuTable(); renderStokTable(); renderHistoriStok();
+  updateMenuDd(); updateStokDd();
+  renderDashboard(); renderLaporan(); renderAset(); renderSupplier();
   startClock();
-  showPage('dashboard', document.querySelector('[onclick*="dashboard"]'));
-  console.log('Amelia UMKM Intelligence ✅ — Fixed: Auto-HPP, Average, FIFO, +FEFO, Edit Menu');
+  showPage('dashboard',document.querySelector('[onclick*="dashboard"]'));
+  console.log('✅ Amelia UMKM — v3: Stok-linked HPP, Edit everywhere');
 }
-
 init();
 </script>
 </body>
